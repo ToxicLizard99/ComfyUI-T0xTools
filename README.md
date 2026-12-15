@@ -2,6 +2,8 @@
 
 A small set of ComfyUI nodes with one clean look, made to keep everyday workflows tidy: write prompts in parts, stack LoRAs, pick a size in words you know, and see and keep your pictures without leaving the node.
 
+▶️ **[Watch the intro on YouTube](https://www.youtube.com/watch?v=prCiI1VtRw0)**: the nodes, the first workflow and what's next.
+
 ## The nodes
 
 All of them are under **🦎 T0xTools** in the node menu.
