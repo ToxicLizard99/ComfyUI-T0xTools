@@ -9,6 +9,6 @@ dependencies = []
 Repository = "https://github.com/ToxicLizard99/ComfyUI-T0xTools"
 
 [tool.comfy]
-PublisherId = "[PUBLISHER ID]"
+PublisherId = "toxiclizard"
 DisplayName = "T0xTools"
 Icon = ""
