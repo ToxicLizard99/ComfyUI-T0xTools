@@ -97,4 +97,4 @@ Save Image's preview and buttons and the Prompt Stack's rows follow ideas from [
 
 ## Support
 
-[KO-FI LINK]
+If T0xTools saves you time, you can support the work on [Ko-fi](https://ko-fi.com/toxiclizard).
