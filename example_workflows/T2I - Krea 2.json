@@ -1,0 +1,905 @@
+{
+  "id": "9f6aba8b-0a93-4247-9908-04b5d5e2b8ee",
+  "revision": 0,
+  "last_node_id": 62,
+  "last_link_id": 87,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "T0xTools_PromptStack",
+      "pos": [
+        27.345742213620312,
+        586.5
+      ],
+      "size": [
+        440,
+        1071
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "T0xTools_PromptStack"
+      },
+      "inputs": [
+        {
+          "localized_name": "stack_state",
+          "name": "stack_state",
+          "type": "STRING",
+          "widget": {
+            "name": "stack_state"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "widgets_values": [
+        "{\"rows\":[{\"title\":\"Medium & subject\",\"text\":\"A realistic street photograph of an elderly fisherman in his seventies,\",\"on\":true,\"open\":true},{\"title\":\"Pose\",\"text\":\"sitting on an upturned wooden crate on a harbour pier and mending a pale fishing net spread across his knees, his head bowed over the work and his weathered hands pulling a knot tight.\",\"on\":true,\"open\":true},{\"title\":\"Outfit & looks\",\"text\":\"He has a lined, sun-browned face, a short grey beard and bright blue eyes under a knitted navy wool cap, and wears a heavy oilskin jacket in faded yellow with frayed cuffs over a thick grey jumper, with dark rubber boots.\",\"on\":true,\"open\":true},{\"title\":\"Props & materials\",\"text\":\"Coils of green rope, a dented tin bucket and a wooden lobster trap sit beside him on the worn, salt-stained planks.\",\"on\":true,\"open\":true},{\"title\":\"Camera\",\"text\":\"Shot from eye level with a 50mm lens, framed full length from his cap to his boots, centred in the frame, the boats behind him softly out of focus.\",\"on\":true,\"open\":true},{\"title\":\"Place\",\"text\":\"Behind him, blue and white wooden fishing boats are moored along the pier, with gulls resting on the railings and calm grey water beyond.\",\"on\":true,\"open\":true},{\"title\":\"Light\",\"text\":\"Low morning sun comes from the left, catching his face, hands and the yellow jacket, while his right side falls into cool shadow and the light spreads gently across the wet planks.\",\"on\":true,\"open\":true},{\"title\":\"Palette\",\"text\":\"Cool harbour blues and greys with warm golden highlights and a gentle filmic grade.\",\"on\":true,\"open\":true},{\"title\":\"Realism anchor\",\"text\":\"A real photographic capture rather than a CGI render, true camera detail, fine grain.\",\"on\":true,\"open\":true}]}",
+        ""
+      ],
+      "widgets_values_named": {
+        "stack_state": "{\"rows\":[{\"title\":\"Medium & subject\",\"text\":\"A realistic street photograph of an elderly fisherman in his seventies,\",\"on\":true,\"open\":true},{\"title\":\"Pose\",\"text\":\"sitting on an upturned wooden crate on a harbour pier and mending a pale fishing net spread across his knees, his head bowed over the work and his weathered hands pulling a knot tight.\",\"on\":true,\"open\":true},{\"title\":\"Outfit & looks\",\"text\":\"He has a lined, sun-browned face, a short grey beard and bright blue eyes under a knitted navy wool cap, and wears a heavy oilskin jacket in faded yellow with frayed cuffs over a thick grey jumper, with dark rubber boots.\",\"on\":true,\"open\":true},{\"title\":\"Props & materials\",\"text\":\"Coils of green rope, a dented tin bucket and a wooden lobster trap sit beside him on the worn, salt-stained planks.\",\"on\":true,\"open\":true},{\"title\":\"Camera\",\"text\":\"Shot from eye level with a 50mm lens, framed full length from his cap to his boots, centred in the frame, the boats behind him softly out of focus.\",\"on\":true,\"open\":true},{\"title\":\"Place\",\"text\":\"Behind him, blue and white wooden fishing boats are moored along the pier, with gulls resting on the railings and calm grey water beyond.\",\"on\":true,\"open\":true},{\"title\":\"Light\",\"text\":\"Low morning sun comes from the left, catching his face, hands and the yellow jacket, while his right side falls into cool shadow and the light spreads gently across the wet planks.\",\"on\":true,\"open\":true},{\"title\":\"Palette\",\"text\":\"Cool harbour blues and greys with warm golden highlights and a gentle filmic grade.\",\"on\":true,\"open\":true},{\"title\":\"Realism anchor\",\"text\":\"A real photographic capture rather than a CGI render, true camera detail, fine grain.\",\"on\":true,\"open\":true}]}",
+        "stack_panel": ""
+      },
+      "color": "#2b2f35",
+      "bgcolor": "#23262b"
+    },
+    {
+      "id": 2,
+      "type": "PrimitiveInt",
+      "pos": [
+        1430.4183598292107,
+        586.5
+      ],
+      "size": [
+        302.5298107005082,
+        86
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "INT",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "INT",
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "title": "seed",
+      "widgets_values": [
+        -321485101466201,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "value": -321485101466201,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 5,
+      "type": "UNETLoader",
+      "pos": [
+        24.332823693053783,
+        91.5
+      ],
+      "size": [
+        420,
+        112
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "inputs": [
+        {
+          "localized_name": "unet_name",
+          "name": "unet_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "unet_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "weight_dtype",
+          "name": "weight_dtype",
+          "type": "COMBO",
+          "widget": {
+            "name": "weight_dtype"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            82
+          ]
+        }
+      ],
+      "widgets_values": [
+        "krea2_turbo_int8_convrot.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "krea2_turbo_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    {
+      "id": 6,
+      "type": "CLIPLoader",
+      "pos": [
+        24.33282369305377,
+        256.5
+      ],
+      "size": [
+        420,
+        138
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "inputs": [
+        {
+          "localized_name": "clip_name",
+          "name": "clip_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "clip_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "type",
+          "name": "type",
+          "type": "COMBO",
+          "widget": {
+            "name": "type"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "device",
+          "name": "device",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "device"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "CLIP",
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            83
+          ]
+        }
+      ],
+      "widgets_values": [
+        "qwen3vl_4b_int8_convrot.safetensors",
+        "krea2",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen3vl_4b_int8_convrot.safetensors",
+        "type": "krea2",
+        "device": "default"
+      }
+    },
+    {
+      "id": 7,
+      "type": "VAELoader",
+      "pos": [
+        24.33282369305377,
+        447.5
+      ],
+      "size": [
+        420,
+        86
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "inputs": [
+        {
+          "localized_name": "vae_name",
+          "name": "vae_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "vae_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "VAE",
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "widgets_values": [
+        "qwen_image_vae.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "qwen_image_vae.safetensors"
+      }
+    },
+    {
+      "id": 8,
+      "type": "CLIPTextEncode",
+      "pos": [
+        1455.8176888671783,
+        398.6593753513493
+      ],
+      "size": [
+        302.5298107005083,
+        88
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": 2
+        },
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "type": "CLIP",
+          "link": 85
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "CONDITIONING",
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            3,
+            7
+          ]
+        }
+      ],
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "text": ""
+      }
+    },
+    {
+      "id": 9,
+      "type": "ConditioningZeroOut",
+      "pos": [
+        1454.5371490444418,
+        434.11985532923023
+      ],
+      "size": [
+        302.52981070050794,
+        86.00000000000001
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 8,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ConditioningZeroOut"
+      },
+      "inputs": [
+        {
+          "localized_name": "conditioning",
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "CONDITIONING",
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "KSampler",
+      "pos": [
+        1430.4183598292107,
+        75
+      ],
+      "size": [
+        302.529810700508,
+        278.27923068057964
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 84
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": 10
+        },
+        {
+          "localized_name": "steps",
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "cfg",
+          "name": "cfg",
+          "type": "FLOAT",
+          "widget": {
+            "name": "cfg"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sampler_name",
+          "name": "sampler_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "sampler_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "scheduler",
+          "name": "scheduler",
+          "type": "COMBO",
+          "widget": {
+            "name": "scheduler"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "positive",
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 7
+        },
+        {
+          "localized_name": "negative",
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 8
+        },
+        {
+          "localized_name": "latent_image",
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 87
+        },
+        {
+          "localized_name": "denoise",
+          "name": "denoise",
+          "type": "FLOAT",
+          "widget": {
+            "name": "denoise"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "LATENT",
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "widgets_values": [
+        0,
+        "fixed",
+        8,
+        1,
+        "er_sde",
+        "beta",
+        1
+      ],
+      "widgets_values_named": {
+        "seed": 0,
+        "control_after_generate": "fixed",
+        "steps": 8,
+        "cfg": 1,
+        "sampler_name": "er_sde",
+        "scheduler": "beta",
+        "denoise": 1
+      }
+    },
+    {
+      "id": 12,
+      "type": "VAEDecode",
+      "pos": [
+        1454.5371490444418,
+        479.49999999999994
+      ],
+      "size": [
+        254.29223227004587,
+        53.999968980949916
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 10,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "inputs": [
+        {
+          "localized_name": "samples",
+          "name": "samples",
+          "type": "LATENT",
+          "link": 11
+        },
+        {
+          "localized_name": "vae",
+          "name": "vae",
+          "type": "VAE",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            86
+          ]
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "type": "T0xTools_LoraLoader",
+      "pos": [
+        627.8885491287026,
+        91.5
+      ],
+      "size": [
+        420,
+        561
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "T0xTools_LoraLoader"
+      },
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 82
+        },
+        {
+          "localized_name": "lora_state",
+          "name": "lora_state",
+          "type": "STRING",
+          "widget": {
+            "name": "lora_state"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "shape": 7,
+          "type": "CLIP",
+          "link": 83
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            84
+          ]
+        },
+        {
+          "localized_name": "CLIP",
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            85
+          ]
+        },
+        {
+          "localized_name": "triggers",
+          "name": "triggers",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "{\"rows\":[{\"id\":\"rc5f30d48\",\"name\":\"Krea2\\\\head_size_krea2_loraholic.safetensors\",\"strength\":-1,\"clip_strength\":-1,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r95c516c0\",\"name\":\"Krea2\\\\age_krea2_loraholic.safetensors\",\"strength\":-1,\"clip_strength\":-1,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r757c2f50\",\"name\":\"Krea2\\\\breast_size_v2_krea2_loraholic.safetensors\",\"strength\":3.1,\"clip_strength\":3.1,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"rb4deda4e\",\"name\":\"Krea2\\\\breast_fake_real_krea2_loraholic.safetensors\",\"strength\":-2.5,\"clip_strength\":-2.5,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r8b2d930e\",\"name\":\"Krea2\\\\areola_size_krea2_loraholic.safetensors\",\"strength\":-3.45,\"clip_strength\":-3.45,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"rcc7b9d6b\",\"name\":\"Krea2\\\\slimthick_b5_12_highgain-rounded.safetensors\",\"strength\":3.5,\"clip_strength\":3.5,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r88e94731\",\"name\":\"Krea2\\\\skintone_v2_krea2_loraholic.safetensors\",\"strength\":-1.05,\"clip_strength\":-1.05,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r76804fad\",\"name\":\"Krea2\\\\Beauty_Eyes_Enhancer_-_Krea2_2_krea2_3272782_epoch_10.safetensors\",\"strength\":1,\"clip_strength\":1,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r555251c1\",\"name\":\"Krea2\\\\hair_volume_krea2_loraholic.safetensors\",\"strength\":1,\"clip_strength\":1,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r74b9951b\",\"name\":\"Krea2\\\\bloomgirls-ultrarealism-krea2_v1.0.safetensors\",\"strength\":0.5,\"clip_strength\":0.5,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r59ab95ea\",\"name\":\"Krea2\\\\detail_slider_krea2_loraholic.safetensors\",\"strength\":1.5,\"clip_strength\":1.5,\"on\":false,\"triggers\":\"\",\"open\":false}],\"memory\":\"last\",\"strength\":1,\"step\":0.05,\"separate\":false,\"separator\":\", \"}",
+        ""
+      ],
+      "widgets_values_named": {
+        "lora_state": "{\"rows\":[{\"id\":\"rc5f30d48\",\"name\":\"Krea2\\\\head_size_krea2_loraholic.safetensors\",\"strength\":-1,\"clip_strength\":-1,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r95c516c0\",\"name\":\"Krea2\\\\age_krea2_loraholic.safetensors\",\"strength\":-1,\"clip_strength\":-1,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r757c2f50\",\"name\":\"Krea2\\\\breast_size_v2_krea2_loraholic.safetensors\",\"strength\":3.1,\"clip_strength\":3.1,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"rb4deda4e\",\"name\":\"Krea2\\\\breast_fake_real_krea2_loraholic.safetensors\",\"strength\":-2.5,\"clip_strength\":-2.5,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r8b2d930e\",\"name\":\"Krea2\\\\areola_size_krea2_loraholic.safetensors\",\"strength\":-3.45,\"clip_strength\":-3.45,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"rcc7b9d6b\",\"name\":\"Krea2\\\\slimthick_b5_12_highgain-rounded.safetensors\",\"strength\":3.5,\"clip_strength\":3.5,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r88e94731\",\"name\":\"Krea2\\\\skintone_v2_krea2_loraholic.safetensors\",\"strength\":-1.05,\"clip_strength\":-1.05,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r76804fad\",\"name\":\"Krea2\\\\Beauty_Eyes_Enhancer_-_Krea2_2_krea2_3272782_epoch_10.safetensors\",\"strength\":1,\"clip_strength\":1,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r555251c1\",\"name\":\"Krea2\\\\hair_volume_krea2_loraholic.safetensors\",\"strength\":1,\"clip_strength\":1,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r74b9951b\",\"name\":\"Krea2\\\\bloomgirls-ultrarealism-krea2_v1.0.safetensors\",\"strength\":0.5,\"clip_strength\":0.5,\"on\":false,\"triggers\":\"\",\"open\":false},{\"id\":\"r59ab95ea\",\"name\":\"Krea2\\\\detail_slider_krea2_loraholic.safetensors\",\"strength\":1.5,\"clip_strength\":1.5,\"on\":false,\"triggers\":\"\",\"open\":false}],\"memory\":\"last\",\"strength\":1,\"step\":0.05,\"separate\":false,\"separator\":\", \"}",
+        "lora_panel": ""
+      },
+      "color": "#24272b",
+      "bgcolor": "#1d1e24"
+    },
+    {
+      "id": 59,
+      "type": "T0xTools_SaveImage",
+      "pos": [
+        1761.2872768354673,
+        90.27923068057967
+      ],
+      "size": [
+        419.9999999999998,
+        582.2207693194204
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "T0xTools_SaveImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 86
+        },
+        {
+          "localized_name": "folder",
+          "name": "folder",
+          "type": "STRING",
+          "widget": {
+            "name": "folder"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "name",
+          "name": "name",
+          "type": "STRING",
+          "widget": {
+            "name": "name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "mode",
+          "name": "mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "mode"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [
+        "(output)",
+        "image",
+        "preview",
+        ""
+      ],
+      "widgets_values_named": {
+        "folder": "(output)",
+        "name": "image",
+        "mode": "preview",
+        "save_panel": ""
+      },
+      "color": "#2b2f35",
+      "bgcolor": "#23262b"
+    },
+    {
+      "id": 60,
+      "type": "T0xTools_ResolutionPicker",
+      "pos": [
+        1087.8885491287024,
+        75
+      ],
+      "size": [
+        301.24927087777144,
+        506
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "T0xTools_ResolutionPicker"
+      },
+      "inputs": [
+        {
+          "localized_name": "res_state",
+          "name": "res_state",
+          "type": "STRING",
+          "widget": {
+            "name": "res_state"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "LATENT",
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            87
+          ]
+        }
+      ],
+      "widgets_values": [
+        "{\"pro\": false, \"kept\": false, \"tab\": \"mp\", \"r\": \"9:16\", \"q\": \"1080p\", \"W\": 1024, \"H\": 1024, \"cw\": \"4\", \"ch\": \"3\", \"long\": 1536, \"mp\": 2, \"mpCustom\": null, \"mpSize\": null, \"snap\": 16, \"w\": 1088, \"h\": 1920, \"batch\": 1}",
+        ""
+      ],
+      "widgets_values_named": {
+        "res_state": "{\"pro\": false, \"kept\": false, \"tab\": \"mp\", \"r\": \"9:16\", \"q\": \"1080p\", \"W\": 1024, \"H\": 1024, \"cw\": \"4\", \"ch\": \"3\", \"long\": 1536, \"mp\": 2, \"mpCustom\": null, \"mpSize\": null, \"snap\": 16, \"w\": 1088, \"h\": 1920, \"batch\": 1}",
+        "res_panel": ""
+      },
+      "color": "#2b2f35",
+      "bgcolor": "#23262b"
+    },
+    {
+      "id": 62,
+      "type": "MarkdownNote",
+      "pos": [
+        -600,
+        0
+      ],
+      "size": [
+        560,
+        969
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "# T2I - Krea 2\n\nText to image with **Krea 2 Turbo**, built with the **T0xTools** nodes.\n\n## 1. Models\nFrom [Comfy-Org/Krea-2](https://huggingface.co/Comfy-Org/Krea-2):\n- [krea2_turbo_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_int8_convrot.safetensors) → `models/diffusion_models`\n- [qwen3vl_4b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors) → `models/text_encoders`\n- [qwen_image_vae.safetensors](https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors) → `models/vae`\n\n## 2. LoRAs (optional)\nThe LoRA Loader lists the stack I use, **all switched off**. Download the ones you want into `models/loras/Krea2` and tick them. The links are in the README.\n\n## 3. Settings\n8 steps · CFG 1 · **er_sde** · **beta**. Krea 2 Turbo is distilled: keep CFG at 1. Best at **1080p** in the Resolution Picker; above about 2 MP skin can look speckled, so upscale afterwards.\n\n## 4. Prompts\nOpen **Krea 2 Prompting Guide.md** (next to this workflow), paste it into any AI assistant with a sentence about your picture, and paste the nine lines it answers into the Prompt Stack rows with the same titles.\n\n## 5. Saving\nSave Image starts in **Preview**: pictures stay in the node until you press **Save Output** or **Save Disk**. Switch to **Save** to keep every run.\n"
+      ]
+    }
+  ],
+  "links": [
+    [
+      2,
+      1,
+      0,
+      8,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      8,
+      0,
+      9,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      7,
+      8,
+      0,
+      11,
+      6,
+      "CONDITIONING"
+    ],
+    [
+      8,
+      9,
+      0,
+      11,
+      7,
+      "CONDITIONING"
+    ],
+    [
+      10,
+      2,
+      0,
+      11,
+      1,
+      "INT"
+    ],
+    [
+      11,
+      11,
+      0,
+      12,
+      0,
+      "LATENT"
+    ],
+    [
+      12,
+      7,
+      0,
+      12,
+      1,
+      "VAE"
+    ],
+    [
+      82,
+      5,
+      0,
+      55,
+      0,
+      "MODEL"
+    ],
+    [
+      84,
+      55,
+      0,
+      11,
+      0,
+      "MODEL"
+    ],
+    [
+      85,
+      55,
+      1,
+      8,
+      1,
+      "CLIP"
+    ],
+    [
+      83,
+      6,
+      0,
+      55,
+      2,
+      "CLIP"
+    ],
+    [
+      86,
+      12,
+      0,
+      59,
+      0,
+      "IMAGE"
+    ],
+    [
+      87,
+      60,
+      2,
+      11,
+      8,
+      "LATENT"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Settings",
+      "bounding": [
+        -0.6671763069462351,
+        0,
+        496.0258370411331,
+        969
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Krea 2 Turbo",
+      "bounding": [
+        602.8885491287025,
+        -3.552713678800501e-15,
+        1678.7735938544815,
+        969
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.7905487073404904,
+      "offset": [
+        420.2932263643755,
+        323.86427894458717
+      ]
+    }
+  },
+  "version": 0.4
+}

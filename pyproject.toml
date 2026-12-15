@@ -1,0 +1,14 @@
+[project]
+name = "comfyui-t0xtools"
+description = "T0xTools: Prompt Stack, LoRA Loader, Resolution Picker, Save Image and Prompt Rows, in one clean look. Ships with the T2I - Krea 2 workflow."
+version = "1.0.0"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/ToxicLizard99/ComfyUI-T0xTools"
+
+[tool.comfy]
+PublisherId = "[PUBLISHER ID]"
+DisplayName = "T0xTools"
+Icon = ""
