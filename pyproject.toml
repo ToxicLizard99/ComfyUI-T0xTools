@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-t0xtools"
-description = "T0xTools: Prompt Stack, LoRA Loader, Resolution Picker, Save Image and Prompt Rows, in one clean look. Ships with the T2I - Krea 2 workflow."
+description = "T0xTools: Prompt Stack, LoRA Loader, Resolution Picker, Save Image and Prompt Rows, in one clean look."
 version = "1.0.0"
 license = { file = "LICENSE" }
 dependencies = []
