@@ -11,17 +11,25 @@ import urllib.request
 SIDECAR = ".t0xtools.json"
 
 
-def read_header(path):
-    """The __metadata__ block of a .safetensors file, without loading any weights."""
+# how a LoRA's weights are named when they belong to the text encoder: the only ones ComfyUI applies a clip strength to
+CLIP_PARTS = ("text_encoder", "lora_te", "lora_prior_te")
+
+
+def read_head(path):
+    """The head of a .safetensors file: every weight's name, and __metadata__. Loads no weights."""
     try:
         with open(path, "rb") as f:
             n = struct.unpack("<Q", f.read(8))[0]
             if n <= 0 or n > 100_000_000:
                 return {}
-            head = json.loads(f.read(n))
-        return head.get("__metadata__", {}) or {}
+            return json.loads(f.read(n))
     except (OSError, ValueError, struct.error):
         return {}
+
+
+def has_clip_part(head):
+    """Whether a clip strength can change anything with this LoRA. None when the file couldn't be read."""
+    return any(k.startswith(CLIP_PARTS) for k in head) if head else None
 
 
 def _split_words(text):
@@ -74,11 +82,13 @@ def _civitai_info(path):
 
 
 def file_info(path):
-    meta = read_header(path)
+    head = read_head(path)
+    meta = head.get("__metadata__") or {}
     base = meta.get("modelspec.architecture") or meta.get("ss_base_model_version") or ""
     return {
         "base": base,
         "rank": meta.get("ss_network_dim") or "",
+        "clip": has_clip_part(head),
         "words": trigger_words(meta),
         "civitai": read_sidecar(path),
         "info_words": _civitai_info(path),

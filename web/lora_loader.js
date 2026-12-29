@@ -2,7 +2,7 @@
 // subfolder, an info panel (trigger words read from the file, optional Civitai lookup with preview), trigger words as
 // plain text with the file's words one click away, a memory setting, and pass-through when nothing is ticked.
 // Everything lives in the node's lora_state widget as JSON: { rows: [{ id, name, strength, clip_strength, on, triggers,
-// open }], memory, strength, step, separate, separator }. Only rows, separate, separator and memory reach the node.
+// open }], memory, strength, step, separate, separator, checked }. Only rows, separate, separator and memory reach the node.
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
@@ -157,11 +157,12 @@ function loadersIn(graph) {
             rows = (st?.loras || []).map((l) => ({ name: l.name, strength: l.sm ?? 1, clip_strength: l.sc ?? l.sm ?? 1, on: l.on !== false && !off, triggers: joinWords(l.triggers || [], l.custom || []) }));
         } else if (t === "T0xTools_LoraLoader" || t === "T0x_LoraStack") {
             const st = (Array.isArray(wv) ? wv : []).map(parseMaybe).find((v) => v && (v.rows || v.loras));
-            rows = (st?.rows || st?.loras || []).map((l) => ({ name: l.name, strength: l.strength ?? 1, clip_strength: l.clip_strength ?? l.strength ?? 1, on: l.on !== false && !off, triggers: l.triggers || "" }));
+            const one = st?.separate === false;  // one strength per row: a clip strength still in the file isn't used
+            rows = (st?.rows || st?.loras || []).map((l) => ({ name: l.name, strength: l.strength ?? 1, clip_strength: (one ? null : l.clip_strength) ?? l.strength ?? 1, on: l.on !== false && !off, triggers: l.triggers || "" }));
         } else if (/power lora loader/i.test(t)) {
             rows = wv.filter((v) => v && typeof v === "object" && v.lora).map((v) => ({ name: v.lora, strength: v.strength ?? 1, clip_strength: v.strengthTwo ?? v.strength ?? 1, on: v.on !== false && !off, triggers: "" }));
         } else if (t === "LoraLoader" || t === "LoraLoaderModelOnly") {
-            const r = { name: wv[0], strength: wv[1] ?? 1, clip_strength: t === "LoraLoader" ? wv[2] ?? wv[1] ?? 1 : 0, on: !off, triggers: "" };
+            const r = { name: wv[0], strength: wv[1] ?? 1, clip_strength: t === "LoraLoader" ? wv[2] ?? wv[1] ?? 1 : null, on: !off, triggers: "" };  // model only: no clip strength at all, not 0
             core.push(r);
             rows = [r];
         }
@@ -231,7 +232,8 @@ function build(node) {
             const rows = (Array.isArray(s.rows) ? s.rows : []).map((r) => ({ id: r.id || newId(), name: r.name || "", strength: r.strength ?? 1,
                 clip_strength: r.clip_strength ?? r.strength ?? 1, on: r.on !== false, triggers: r.triggers || "", open: !!r.open }));
             return { rows, memory: s.memory ?? d.memory, strength: s.strength ?? d.strength, step: s.step ?? d.step,
-                separate: s.separate ?? d.separate, separator: s.separator ?? d.separator };
+                separate: s.separate ?? d.separate, separator: s.separator ?? d.separator,
+                checked: s.checked ?? !("separate" in s) };
         } catch { return { rows: [], ...defaults() }; }
     };
     const save = (s) => { widget.value = JSON.stringify(s); node.setDirtyCanvas(true, true); };
@@ -246,6 +248,17 @@ function build(node) {
             separate, ...(triggersWired && { separator: s.separator }), memory: s.memory });
     };
     const change = (fn) => { const s = read(); fn(s); save(s); render(); };
+    // Importing used to turn on two strengths per row for LoRAs that only have a model part. A workflow saved that way goes
+    // back to one the first time it opens, only when no LoRA in it can use a clip strength, so the picture stays the same
+    node.t0xtOneStrength = async () => {
+        const s = read();
+        if (!s.separate || s.checked) return;
+        const uses = await Promise.all(s.rows.filter((r) => r.name && r.clip_strength !== r.strength).map((r) => getInfo(r.name).then((i) => i.clip)));
+        if (uses.some((u) => typeof u !== "boolean")) return;  // a file is missing: leave it, and look again next time
+        const now = read();
+        if (!now.separate || now.checked) return;
+        change((t) => { t.checked = true; if (!uses.includes(true)) t.separate = false; });
+    };
     let dragFrom = null;
     let gearBtn = null;
     const openSide = (anchor, fill, kind) => openPop(anchor, fill, root, node, kind);
@@ -392,12 +405,19 @@ function build(node) {
                 const txt = el("span", "", o.label);
                 txt.append(el("small", "", `${o.rows.length} LoRAs · ` + o.rows.map((r) => stem(split(r.name)[1]) + " " + r.strength).join(", ")));
                 b.append(el("s"), txt);
-                b.onclick = () => {
+                b.onclick = async () => {
+                    b.disabled = true;
+                    // a clip strength counts only when this node's clip input is wired and the LoRA has a text encoder part;
+                    // otherwise the row gets one strength. A loader without a clip strength (model only) never touched the clip: 0
+                    const clipWired = !!node.inputs?.some((i) => i.name === "clip" && i.link != null);
+                    const rows = await Promise.all(o.rows.map(async (r) => {
+                        const strength = Number(r.strength) || 0, clip = r.clip_strength == null ? 0 : Number(r.clip_strength) || 0;
+                        const two = clipWired && clip !== strength && (await getInfo(r.name)).clip === true;
+                        return { id: newId(), name: r.name, strength, clip_strength: two ? clip : strength, on: !!r.on, triggers: r.triggers || "", open: false };
+                    }));
                     change((t) => {
-                        const rows = o.rows.map((r) => ({ id: newId(), name: r.name, strength: Number(r.strength) || 0, clip_strength: Number(r.clip_strength ?? r.strength) || 0, on: !!r.on, triggers: r.triggers || "", open: false }));
                         t.rows = append ? t.rows.concat(rows) : rows;
-                        // a row with two different strengths needs both: turn separate model / clip on
-                        if (rows.some((r) => r.strength !== r.clip_strength)) t.separate = true;
+                        if (rows.some((r) => r.strength !== r.clip_strength)) t.separate = t.checked = true;
                     });
                     closePop();
                 };
@@ -428,7 +448,7 @@ function build(node) {
         line("Default strength", "for new LoRAs", field("strength", num));
         line("Strength step", "the ▲ ▼ arrows", field("step", (v, old) => Math.abs(num(v, old)) || old));
         const tick = el("button", "t0xt-ls-circle" + (st.separate ? " on" : ""), st.separate ? "✓" : "");
-        tick.onclick = () => { change((s) => { s.separate = !s.separate; }); reopen(); };
+        tick.onclick = () => { change((s) => { s.separate = !s.separate; s.checked = true; }); reopen(); };
         line("Separate model / clip", "two strengths per row", tick);
         line("Trigger separator", "joins the triggers output; \\n is a new line", field("separator", (v) => sepRead(v) || ", "));
         const mem = el("div"); mem.style.cssText = "display:flex;flex-direction:column;gap:6px;padding-top:12px";
@@ -649,6 +669,7 @@ app.registerExtension({
         nodeType.prototype.onConfigure = function () {
             configured?.apply(this, arguments);
             this.t0xtRender?.();
+            this.t0xtOneStrength?.();
         };
     },
 });
