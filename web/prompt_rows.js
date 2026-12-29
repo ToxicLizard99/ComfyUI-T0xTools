@@ -263,7 +263,7 @@ function build(node) {
         requestAnimationFrame(() => {
             if (root.offsetParent === null || !contentHeight(root)) return;  // hidden (off screen, zoomed out): nothing to measure
             const h = node.computeSize()[1];
-            if (Math.abs(node.size[1] - h) > 2) node.setSize([Math.max(node.size[0], MIN_W), h]);
+            if (h - node.size[1] > 2) node.setSize([Math.max(node.size[0], MIN_W), h]);  // grows when the content needs room, never shrinks: the height is the user's
             node.setDirtyCanvas(true, true);
         });
     };

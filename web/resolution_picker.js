@@ -119,7 +119,7 @@ function build(node) {
     const fit = () => requestAnimationFrame(() => {
         if (root.offsetParent === null || !contentHeight(root)) return;  // hidden (off screen, zoomed out): nothing to measure
         const h = node.computeSize()[1], w = Math.max(node.size[0], MIN_W);
-        if (Math.abs(node.size[1] - h) > 2 || w !== node.size[0]) node.setSize([w, h]);
+        if (h - node.size[1] > 2 || w !== node.size[0]) node.setSize([w, Math.max(node.size[1], h)]);  // grows when the content needs room, never shrinks: the height is the user's
         node.setDirtyCanvas(true, true);
     });
 
