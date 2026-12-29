@@ -235,12 +235,15 @@ function build(node) {
         } catch { return { rows: [], ...defaults() }; }
     };
     const save = (s) => { widget.value = JSON.stringify(s); node.setDirtyCanvas(true, true); };
-    // only what the node reads goes into the queued job (with the panel's defaults filled in), so opening a trigger
-    // drawer or changing the arrows' step never makes the sampler run again
+    // only what changes the result goes into the queued job, so an empty or unticked row, an open drawer, or trigger words
+    // and clip strengths that nothing uses never make the sampler run again. The memory setting has to go: the node acts on it
     widget.serializeValue = () => {
-        const s = read();
-        return JSON.stringify({ rows: s.rows.map(({ name, strength, clip_strength, on, triggers }) => ({ name, strength, clip_strength, on, triggers })),
-            separate: s.separate, separator: s.separator, memory: s.memory });
+        const s = read(), rows = s.rows.filter((r) => r.on && r.name);
+        const clipWired = !!node.inputs?.some((i) => i.name === "clip" && i.link != null);
+        const triggersWired = !!node.outputs?.some((o) => o.name === "triggers" && o.links?.length);
+        const separate = s.separate && clipWired && rows.some((r) => r.clip_strength !== r.strength);
+        return JSON.stringify({ rows: rows.map(({ name, strength, clip_strength, triggers }) => ({ name, strength, ...(separate && { clip_strength }), ...(triggersWired && { triggers }) })),
+            separate, ...(triggersWired && { separator: s.separator }), memory: s.memory });
     };
     const change = (fn) => { const s = read(); fn(s); save(s); render(); };
     let dragFrom = null;

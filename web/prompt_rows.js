@@ -101,10 +101,14 @@ function build(node) {
     widget.hidden = true;
     widget.computeSize = () => [0, -4];
     const root = el("div", "t0xt-pr");
-    // only what the node reads goes into the queued job, so minimising a family never makes the sampler run again
+    // only the ticked rows go into the queued job, so hiding a family or editing an unticked row never makes the sampler run again
     widget.serializeValue = () => {
         const s = read();
-        return JSON.stringify({ tag: s.tag, families: s.families.map((f) => ({ name: f.name || "", text: f.text || "", on: f.on || [] })) });
+        const families = s.families.map((f) => {
+            const rows = parseLines(f.text).filter((r) => r.code && (f.on || []).includes(r.code));
+            return { name: f.name || "", text: rows.map((r) => `${r.code} | ${r.body}`).join("\n"), on: rows.map((r) => r.code) };
+        });
+        return JSON.stringify({ tag: s.tag, families: families.filter((f) => f.on.length) });
     };
     // a click that ends an edit (the text box loses focus) must still land: the panel is redrawn after the click
     let pressing = false, redrawAfter = false;

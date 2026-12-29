@@ -76,8 +76,8 @@ function build(node) {
     };
     const flush = () => { clearTimeout(timer); timer = 0; if (cache) widget.value = JSON.stringify(cache); };
     const save = (s, later) => { cache = s; clearTimeout(timer); if (later) timer = setTimeout(flush, 250); else flush(); node.setDirtyCanvas(true, true); };
-    // only what the node reads goes into the queued job, so a title or a fold never makes the sampler run again
-    widget.serializeValue = () => { flush(); return JSON.stringify({ rows: read().rows.map((r) => ({ text: r.text || "", on: r.on !== false })) }); };
+    // only the ticked rows with text go into the queued job, so a title, a fold or an unticked row never makes the sampler run again
+    widget.serializeValue = () => { flush(); return JSON.stringify({ rows: read().rows.filter((r) => r.on !== false && (r.text || "").trim()).map((r) => ({ text: r.text.trim() })) }); };
     const joined = (s) => s.rows.filter((r) => r.on !== false).map((r) => (r.text || "").trim()).filter(Boolean).join(" ");
 
     let outBox = null, outCount = null, drag = -1;
