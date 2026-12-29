@@ -184,6 +184,8 @@ function build(node) {
         const name = Object.assign(el("input", "t0xt-si-name"), { type: "text", value: wName.value || "image", spellcheck: false });
         const stemShown = (wName.value || "image").trim() || "image";
         name.title = "Saves to " + (isFull(cur) ? `${cur.replace(/[\\/]+$/, "")}${cur.includes("\\") ? "\\" : "/"}${stemShown}_#####_.png` : `output/${cur === "(output)" ? "" : cur + "/"}${stemShown}_#####_.png`);
+        // saved as you type, so a run started from the box uses what is in it; the panel redraws when you leave
+        name.oninput = () => { wName.value = name.value.trim() || "image"; dirty(); };
         name.onchange = () => { wName.value = name.value.trim() || "image"; dirty(); render(); };
         fields.append(el("span", "", "Folder"), s, browse, reload, el("span", "", "Name"), name);
 

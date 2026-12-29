@@ -577,6 +577,8 @@ function build(node) {
                     fit();
                 });
                 const ta = Object.assign(el("textarea", "t0xt-ls-ta"), { value: r.triggers, spellcheck: false, placeholder: "type trigger words, separated by commas", rows: 2 });
+                // saved as you type, so a run started from the box uses what is in it; the panel redraws when you leave
+                ta.oninput = () => { const t = read(); t.rows[i].triggers = ta.value; save(t); };
                 ta.onchange = () => change((t) => { t.rows[i].triggers = ta.value; });
                 trig.append(ta);
                 row.append(trig);

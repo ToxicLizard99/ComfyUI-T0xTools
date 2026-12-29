@@ -132,6 +132,8 @@ function build(node) {
         const top = el("div", "t0xt-pr-top");
         const fills = el("label", "t0xt-pr-fills", "fills");
         const tag = Object.assign(el("input"), { value: "{" + s.tag + "}", title: "The {placeholder} these rows fill in a template" });
+        // saved as you type, so a run started from the box uses what is in it; the panel redraws when you leave
+        tag.oninput = () => { const t = read(); t.tag = tag.value.replace(/[{}\s]/g, "") || "pose"; save(t); };
         tag.onchange = () => { const t = read(); t.tag = tag.value.replace(/[{}\s]/g, "") || "pose"; save(t); render(); };
         fills.append(tag);
         const allRows = s.families.reduce((a, f) => a + parseLines(f.text).filter((r) => r.code).length, 0);
@@ -156,6 +158,7 @@ function build(node) {
             circle.title = "Run the whole family";
             circle.onclick = () => { const t = read(); t.families[fi].on = state === "all" ? [] : codes.slice(); save(t); render(); };
             const name = Object.assign(el("input", "t0xt-pr-name"), { value: f.name || "", size: Math.max(6, (f.name || "").length + 1) });
+            name.oninput = () => { const t = read(); t.families[fi].name = name.value.trim() || "Family"; save(t); };
             name.onchange = () => { const t = read(); t.families[fi].name = name.value.trim() || "Family"; save(t); render(); };
             const badge = el("span", "t0xt-pr-badge" + (k ? " on" : ""), `${k}/${codes.length}`);
             const del = el("button", "t0xt-pr-del", "✕");
@@ -189,6 +192,7 @@ function build(node) {
                     editing = null; save(t);
                     if (pressing) redrawAfter = true; else render();
                 };
+                ta.oninput = () => { const t = read(); t.families[fi].text = ta.value; save(t); };
                 ta.onblur = done;
                 ta.onkeydown = (e) => { if (e.key === "Escape") ta.blur(); };
                 fam.append(ta);
