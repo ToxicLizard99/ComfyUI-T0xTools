@@ -69,7 +69,7 @@ const CSS = `
 .t0xt-ls-ta { width: 100%; resize: vertical; min-height: 44px; background: #17191c; color: #e7e9ec; border: 1px solid #353a41; border-radius: 10px;
   padding: 8px 12px; font: 12px/1.6 Consolas, "JetBrains Mono", monospace; outline: none; }
 .t0xt-ls-ta:focus { border-color: var(--acc); }
-.t0xt-pop { position: fixed; z-index: 10000; width: 330px; max-height: 80vh; overflow: auto; background: #23262b; border: 1px solid #353a41; border-radius: 10px;
+.t0xt-pop { --on: #8fd694; --dim: #5d646d; position: fixed; z-index: 10000; width: 330px; max-height: 80vh; overflow: auto; background: #23262b; border: 1px solid #353a41; border-radius: 10px;
   box-shadow: 0 14px 34px rgba(0,0,0,0.55); color: #e7e9ec; font: 12px Inter, "Segoe UI", sans-serif; }
 .t0xt-pop * { box-sizing: border-box; }
 .t0xt-pop-h { font: 600 11px Inter, sans-serif; text-transform: uppercase; letter-spacing: 0.08em; color: #a3a9b1; }
