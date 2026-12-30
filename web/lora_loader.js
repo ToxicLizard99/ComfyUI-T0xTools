@@ -490,13 +490,16 @@ function build(node) {
         return c;
     }
 
-    const render = () => {
-        const s = read();
-        // the strength column fits the longest number in the stack: arrows + its digits (7 px each at 12 px) + padding
+    // the strength column fits the longest number in the stack: arrows + its digits (7 px each at 12 px) + padding
+    const fitStrengths = (s) => {
         const chars = Math.max(4, ...s.rows.flatMap((r) => [r.strength, s.separate ? r.clip_strength : 0].map((v) => fmt(v).length)));
         const boxW = 13 + 1 + chars * 7.3 + 11;
         const strW = s.separate ? boxW * 2 + 4 : boxW;
         root.style.setProperty("--strw", strW + "px");
+        return strW;
+    };
+    const render = () => {
+        const s = read(), strW = fitStrengths(s);
         // narrowest the node may get: every fixed part of a row (grip, tick, strength, i, arrow, x, the gaps and paddings),
         // with the name column at zero; the name is the only thing allowed to disappear
         node.t0xtMinW = 30 + 22 + strW + 3 * 26 + 6 * 4 + 10 + 2 + 4 + 30;
@@ -565,7 +568,16 @@ function build(node) {
                 num.title = tip;
                 num.onfocus = () => num.select();
                 num.onchange = () => change((t) => { const v = parseFloat(num.value.replace(",", ".")); if (!isNaN(v)) t.rows[i][key] = v; });
-                num.onkeydown = (e) => { if (e.key === "ArrowUp") { e.preventDefault(); step(1); } else if (e.key === "ArrowDown") { e.preventDefault(); step(-1); } else if (e.key === "Enter") num.blur(); };
+                // the arrow keys step from the number in the field, without a redraw, so the cursor stays in it
+                const nudge = (d) => {
+                    const t = read(), typed = parseFloat(num.value.replace(",", "."));
+                    const v = t.rows[i][key] = Math.round(((isNaN(typed) ? Number(t.rows[i][key]) : typed) + d * t.step) * 1000) / 1000;
+                    save(t);
+                    num.value = fmt(v);
+                    b.classList.toggle("hot", Math.abs(v) > 2);
+                    fitStrengths(t);
+                };
+                num.onkeydown = (e) => { if (e.key === "ArrowUp") { e.preventDefault(); nudge(1); } else if (e.key === "ArrowDown") { e.preventDefault(); nudge(-1); } else if (e.key === "Enter") num.blur(); };
                 b.append(arrows, num);
                 return b;
             };
