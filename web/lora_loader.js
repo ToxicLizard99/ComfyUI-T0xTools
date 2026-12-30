@@ -505,7 +505,6 @@ function build(node) {
         node.t0xtMinW = 30 + 22 + strW + 3 * 26 + 6 * 4 + 10 + 2 + 4 + 30;
         root.replaceChildren();
         const anyOn = s.rows.some((r) => r.on && r.name);
-        node.color = anyOn ? "#2b2f35" : "#24272b";
 
         const bar = el("div", "t0xt-ls-bar");
         const nOn = s.rows.filter((r) => r.on && r.name).length, allOn = s.rows.length > 0 && nOn === s.rows.length;
@@ -673,8 +672,6 @@ app.registerExtension({
         const created = nodeType.prototype.onNodeCreated;
         nodeType.prototype.onNodeCreated = function () {
             created?.apply(this, arguments);
-            this.color = "#2b2f35";
-            this.bgcolor = "#23262b";
             build(this);
         };
         const configured = nodeType.prototype.onConfigure;

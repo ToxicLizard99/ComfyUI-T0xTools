@@ -286,8 +286,6 @@ app.registerExtension({
         const created = nodeType.prototype.onNodeCreated;
         nodeType.prototype.onNodeCreated = function () {
             created?.apply(this, arguments);
-            this.color = "#2b2f35";
-            this.bgcolor = "#23262b";
             build(this);
         };
         const resized = nodeType.prototype.onResize;
