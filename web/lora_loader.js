@@ -130,7 +130,7 @@ const split = (name) => { const i = Math.max(name.lastIndexOf("/"), name.lastInd
 const stem = (n) => n.replace(/\.(safetensors|pt|ckpt|bin)$/i, "");
 const words = (text) => (text || "").split(",").map((w) => w.trim()).filter(Boolean);
 // strengths show two decimals, or three when the value has them, so the panel never rounds what the node will use
-const fmt = (v) => { const t = Math.round(Number(v) * 1000) / 1000; return Math.round(t * 100) === t * 100 ? t.toFixed(2) : String(t); };
+const fmt = (v) => { const t = Math.round(Number(v) * 1000) / 1000; return Math.abs(Math.round(t * 100) - t * 100) < 1e-6 ? t.toFixed(2) : String(t); };
 // the trigger separator as typed in its field: \n and \t stand for a new line and a tab
 const sepShow = (v) => String(v).replace(/\n/g, "\\n").replace(/\t/g, "\\t");
 const sepRead = (v) => String(v).replace(/\\n/g, "\n").replace(/\\t/g, "\t");
