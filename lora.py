@@ -185,6 +185,12 @@ def _save_sidecar(path, rec):
         pass
 
 
+def stamp(path):
+    """A file's date and size: another version saved under the same name has another stamp."""
+    st = os.stat(path)
+    return [st.st_mtime_ns, st.st_size]
+
+
 class LoraCache:
     """Loaded LoRA files kept between runs, as each node's memory setting says: 'last' keeps its most recent one (like
     ComfyUI's own loader), 'all' keeps every file its stack used, 'none' keeps nothing. Each node keeps its own set, so
@@ -195,9 +201,12 @@ class LoraCache:
         self.keep = {}
 
     def get(self, path, load):
+        mark = stamp(path)
+        if path in self.files and self.files[path][0] != mark:
+            del self.files[path]  # replaced on disk: let the old one go before loading the new one
         if path not in self.files:
-            self.files[path] = load(path)
-        return self.files[path]
+            self.files[path] = (mark, load(path))
+        return self.files[path][1]
 
     def settle(self, node, used, mode):
         if mode == "all":

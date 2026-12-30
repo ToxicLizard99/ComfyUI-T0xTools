@@ -103,6 +103,19 @@ class LoraLoader(io.ComfyNode):
         )
 
     @classmethod
+    def fingerprint_inputs(cls, lora_state="", **kwargs):
+        """ComfyUI runs the node again when this changes: a LoRA in use was replaced by another file of the same name."""
+        state = json.loads(lora_state or "{}")
+        marks = []
+        for r in state.get("rows", []):
+            sm = float(r.get("strength", 1))
+            sc = float(r.get("clip_strength", sm)) if state.get("separate") else sm
+            if r.get("on", True) and r.get("name") and (sm or sc):
+                path = folder_paths.get_full_path("loras", r["name"])
+                marks.append(L.stamp(path) if path else None)
+        return json.dumps(marks)
+
+    @classmethod
     def execute(cls, model, lora_state, clip=None) -> io.NodeOutput:
         import comfy.sd
         import comfy.utils
