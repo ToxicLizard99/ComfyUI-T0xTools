@@ -215,7 +215,20 @@ class LoraCache:
             self.keep[node] = set()
         else:
             self.keep[node] = {used[-1]} if used else set()
-        wanted = set().union(*self.keep.values())
-        for p in list(self.files):
+        self._drop(list(self.files))
+
+    def forget(self, prompts, kind):
+        """Lets go of the files of every loader that is in none of these jobs: it was deleted, or its workflow is not the
+        one running now. A node made while a job runs is named after the node that made it, as in '12.0.0.5'."""
+        gone = []
+        for node in list(self.keep):
+            root = node.split(".")[0]
+            if not any(p.get(node, {}).get("class_type") == kind or (root != node and root in p) for p in prompts):
+                gone += self.keep.pop(node, ())
+        self._drop(gone)
+
+    def _drop(self, paths):
+        wanted = set().union(*list(self.keep.values()))
+        for p in paths:
             if p not in wanted:
-                del self.files[p]
+                self.files.pop(p, None)

@@ -307,6 +307,15 @@ def _routes():
 
     browse_lock = asyncio.Lock()
 
+    def _forget_loaders(data):
+        """Each time a job is queued, frees the LoRAs of loaders that are in no job: not this one, nor any running or waiting."""
+        if isinstance(data.get("prompt"), dict):
+            running, waiting = PromptServer.instance.prompt_queue.get_current_queue_volatile()
+            _CACHE.forget([data["prompt"]] + [job[2] for job in running + waiting], "T0xTools_LoraLoader")
+        return data
+
+    PromptServer.instance.add_on_prompt_handler(_forget_loaders)
+
     def _path(request):
         name = request.query.get("name", "")
         path = folder_paths.get_full_path("loras", name) if name else None
