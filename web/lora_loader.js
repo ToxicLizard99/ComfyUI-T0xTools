@@ -290,7 +290,7 @@ function build(node) {
                 for (const n of groups[f]) {
                     const b = el("button", "t0xt-pop-file" + (n === cur ? " cur" : ""), stem(split(n)[1]));
                     b.title = n;
-                    b.onclick = () => { change((s) => { s.rows[index].name = n; }); closePop(); };
+                    b.onclick = () => { change((s) => { const r = s.rows[index]; if (r.name && r.name !== n) r.triggers = ""; r.name = n; }); closePop(); };  // the old LoRA's words leave with it
                     body.append(b);
                 }
             }
