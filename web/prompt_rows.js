@@ -73,15 +73,17 @@ const TAG_LINE = /^\{\s*([A-Za-z0-9_]+)\s*\}$/;
 function parseLines(text) {
     // every non-empty line, with what it is: a row, a tag line, or a line the node can't read
     const out = [];
-    for (const raw of (text || "").split("\n")) {
-        const line = raw.trim();
+    let next = 0;
+    for (const raw of (text || "").replace(/\r\n/g, "\n").split("\n")) {
+        const line = raw.trim(), end = next + raw.trimEnd().length; // where the line ends in the text box
+        next += raw.length + 1;
         if (!line) continue;
         if (TAG_LINE.test(line)) continue;
         const bar = line.indexOf("|");
-        if (bar < 0) { out.push({ bad: "no code |", text: line }); continue; }
+        if (bar < 0) { out.push({ bad: "no code |", text: line, end }); continue; }
         const code = line.slice(0, bar).trim(), body = line.slice(bar + 1).trim();
-        if (!code || !body) { out.push({ bad: !code ? "no code" : "no text", text: line }); continue; }
-        out.push({ code, body });
+        if (!code || !body) { out.push({ bad: !code ? "no code" : "no text", text: line, end }); continue; }
+        out.push({ code, body, end });
     }
     return out;
 }
@@ -224,7 +226,7 @@ function build(node) {
                 ta.onblur = done;
                 ta.onkeydown = (e) => { if (e.key === "Escape") ta.blur(); };
                 fam.append(ta);
-                setTimeout(() => { ta.focus(); const c = editing ? editing.caret : null; if (c != null) ta.setSelectionRange(c, c); }, 0);
+                setTimeout(() => { const c = editing ? editing.caret : null; if (c != null) ta.setSelectionRange(c, c); ta.focus(); }, 0);
             } else {
                 // view mode: one line per row, each with its circle
                 const box = el("div", "t0xt-pr-box");
@@ -249,7 +251,7 @@ function build(node) {
                     else txt.append(document.createTextNode(r.text));
                     const warn = r.bad || (dup.has(r.code) ? "code used twice" : /[\\/:*?"<>]/.test(r.code || "") ? "code has a character file names can't use" : "");
                     if (warn) txt.append(el("span", "t0xt-pr-warn", "⚠ " + warn));
-                    txt.onclick = () => { editing = { fam: fi, caret: null }; render(); };
+                    txt.onclick = () => { editing = { fam: fi, caret: r.end }; render(); }; // the cursor goes to the line you clicked
                     line.append(txt);
                     box.append(line);
                     if (on) queue.push(r.code);
