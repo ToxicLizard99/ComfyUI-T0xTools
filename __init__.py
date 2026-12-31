@@ -422,11 +422,13 @@ def _routes():
 
     @PromptServer.instance.routes.post("/t0xtools/save/reveal")
     async def save_reveal(request):
-        # opens the save folder in the file manager; only folders inside output
+        # opens the save folder in the file manager, or says it's missing: never another folder in its place
         body = await request.json()
         folder = body.get("folder", "")
         outside = os.path.realpath(os.path.expanduser(folder)) if _is_outside(folder) else None
-        full = (outside if outside and os.path.isdir(outside) else None) or _in_output(folder) or os.path.realpath(folder_paths.get_output_directory())
+        full = (outside if os.path.isdir(outside) else None) if outside else _in_output(folder)
+        if not full:
+            return web.json_response({"ok": False, "missing": True})
         return web.json_response({"ok": _open_folder(full)})
 
     @PromptServer.instance.routes.post("/t0xtools/save/browse")

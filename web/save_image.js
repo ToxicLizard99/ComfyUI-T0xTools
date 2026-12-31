@@ -145,9 +145,9 @@ function build(node) {
     };
     const open = () => window.open(viewURL(current()), "_blank");
     const reveal = async () => {
-        let ok = false;
-        try { ok = (await post("/t0xtools/save/reveal", { folder: wFolder.value })).ok; } catch {}
-        flash(ok ? "Opened the save folder" : "Couldn't open the save folder");
+        let r = {};
+        try { r = await post("/t0xtools/save/reveal", { folder: wFolder.value }); } catch {}
+        flash(r.ok ? "Opened the save folder" : r.missing ? "That folder doesn't exist" : "Couldn't open the save folder");
     };
 
     const render = () => {
