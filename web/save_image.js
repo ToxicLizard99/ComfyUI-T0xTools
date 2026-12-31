@@ -52,6 +52,7 @@ const CSS = `
   font: 600 12px Inter, sans-serif; white-space: nowrap; padding: 0 6px; }
 .t0xt-si-btn:hover:not(:disabled) { border-color: #4d535c; }
 .t0xt-si-btn.main { border-color: var(--acc); background: var(--acc); color: #16181b; }
+.t0xt-si-name:disabled { color: #a3a9b1; border-style: dashed; text-overflow: ellipsis; cursor: not-allowed; }
 /* belt and braces next to hideOutputImages: no second copy of the pictures from Comfy on this node */
 .lg-node[data-node-type="T0xTools_SaveImage"] *:has(> [data-image-preview-grid]) { display: none !important; }`;
 
@@ -91,6 +92,9 @@ function build(node) {
     };
     const dirty = () => node.setDirtyCanvas(true, true);
     const current = () => frames[sel];
+    // with a wire on "name", the name is the one the selected picture was made with; without it, what is in the field
+    const wired = () => node.inputs?.find((i) => (i.widget?.name || i.name) === "name")?.link != null;
+    const nameNow = () => (wired() && current()?.t0xt_name) || wName.value;
 
     // only ← → and Escape are the panel's; every other key (Ctrl+Enter, Ctrl+S, Delete…) still reaches ComfyUI
     root.addEventListener("keydown", (e) => {
@@ -103,17 +107,17 @@ function build(node) {
 
     const saveOutput = async () => {
         try {
-            const r = await post("/t0xtools/save/keep", { frame: current(), folder: wFolder.value, name: wName.value });
+            const r = await post("/t0xtools/save/keep", { frame: current(), folder: wFolder.value, name: nameNow() });
             flash(r.error || "Saved to " + r.saved);
         } catch { flash("Couldn't reach ComfyUI."); }
     };
     const saveDisk = async () => {
         let blob, suggested = "image.png";
-        const key = `${wFolder.value}|${wName.value}`;
+        const key = `${wFolder.value}|${nameNow()}`;
         if (key !== diskKey) { diskKey = key; diskOffset = 0; }  // a new folder or name starts counting again
         try {
             blob = await (await fetch(viewURL(current()))).blob();  // the file already carries the run's own workflow
-            const q = `?folder=${encodeURIComponent(wFolder.value || "")}&name=${encodeURIComponent(wName.value || "")}`;
+            const q = `?folder=${encodeURIComponent(wFolder.value || "")}&name=${encodeURIComponent(nameNow() || "")}`;
             suggested = (await (await api.fetchApi("/t0xtools/save/next" + q)).json()).name;
             if (diskOffset) suggested = suggested.replace(/_(\d{5})_\.png$/, (m, n) => "_" + String(+n + diskOffset).padStart(5, "0") + "_.png");
         } catch { flash("Couldn't read the picture."); return; }
@@ -182,11 +186,17 @@ function build(node) {
         const reload = icon(ICON_RELOAD, "Reload the folder list (after making a new folder)");
         reload.onclick = async () => { folders = await getFolders(wFolder.value); flash("Folder list reloaded"); };
         const name = Object.assign(el("input", "t0xt-si-name"), { type: "text", value: wName.value || "image", spellcheck: false });
-        const stemShown = (wName.value || "image").trim() || "image";
+        const stemShown = (nameNow() || "image").trim() || "image";
         name.title = "Saves to " + (isFull(cur) ? `${cur.replace(/[\\/]+$/, "")}${cur.includes("\\") ? "\\" : "/"}${stemShown}_#####_.png` : `output/${cur === "(output)" ? "" : cur + "/"}${stemShown}_#####_.png`);
         // saved as you type, so a run started from the box uses what is in it; the panel redraws when you leave
         name.oninput = () => { wName.value = name.value.trim() || "image"; dirty(); };
         name.onchange = () => { wName.value = name.value.trim() || "image"; dirty(); render(); };
+        if (wired()) {
+            const made = current()?.t0xt_name;
+            name.disabled = true;
+            name.value = made ? `${made} (from the wire)` : "From the wire";
+            name.title = (made ? name.title + "\n" : "") + "The name comes from the wire. Unplug it to type your own.";
+        }
         fields.append(el("span", "", "Folder"), s, browse, reload, el("span", "", "Name"), name);
 
         const area = el("div", "t0xt-si-area");
@@ -248,6 +258,8 @@ function build(node) {
         return getFolders(wFolder.value).then((f) => { folders = f; render(); });
     };
     getCaps().then((c) => { canBrowse = !!c.browse; render(); });
+    const plugged = node.onConnectionsChange;
+    node.onConnectionsChange = function () { const r = plugged?.apply(this, arguments); requestAnimationFrame(render); return r; };  // once the wire is really in or out
     node.t0xtShow = (items) => { frames = items || []; sel = Math.min(sel, Math.max(0, frames.length - 1)); if (!frames.length) big = false; render(); };
     if (node.size[1] < 520) node.setSize([Math.max(node.size[0], 380), 620]);
     getFolders(wFolder.value).then((f) => { folders = f; render(); });

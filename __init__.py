@@ -194,8 +194,9 @@ class SaveImage(io.ComfyNode):
                     pil = Image.fromarray((255.0 * img.cpu().numpy()).clip(0, 255).astype("uint8"))
                     _write_new_png(_outside_dir(folder), _stem(name), pil, info)
             saved = nodes.PreviewImage().save_images(images, "t0xt_preview", prompt=prompt, extra_pnginfo=extra)["ui"]["images"]
-        # "images" lets Comfy's queue, jobs and history show the pictures; the panel hides Comfy's own node preview
-        return io.NodeOutput(ui={"images": saved})
+        # "images" lets Comfy's queue, jobs and history show the pictures; the panel hides Comfy's own node preview.
+        # Each picture carries its name: the panel can't read a wired one by itself, and a list gives every picture its own
+        return io.NodeOutput(ui={"images": [{**f, "t0xt_name": name} for f in saved]})
 
 
 def _rel_folder(folder):
