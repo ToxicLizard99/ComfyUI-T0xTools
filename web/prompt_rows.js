@@ -32,6 +32,14 @@ const CSS = `
 .t0xt-pr-min:hover { background: #2b2f35; color: #e7e9ec; }
 .t0xt-pr-del { border: none; background: transparent; color: var(--dim); cursor: pointer; font-size: 13px; padding: 2px 6px; border-radius: 6px; }
 .t0xt-pr-del:hover { color: #e8a0a0; background: #2b2f35; }
+.t0xt-pr-ask { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.t0xt-pr-ask span { flex: 1; min-width: 0; display: flex; white-space: pre; }
+.t0xt-pr-ask b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.t0xt-pr-ask button { flex: none; height: 24px; padding: 0 10px; border-radius: 6px; border: 1px solid #3a3f46; background: transparent; color: #e7e9ec;
+  font: 600 12px Inter, sans-serif; cursor: pointer; }
+.t0xt-pr-ask button:hover, .t0xt-pr-ask button:focus-visible { background: #2b2f35; border-color: #4a5058; outline: none; }
+.t0xt-pr-ask .yes { color: #e8a0a0; }
+.t0xt-pr-ask .yes:hover, .t0xt-pr-ask .yes:focus-visible { border-color: #e8a0a0; }
 .t0xt-pr-box { background: #17191c; border: 1px solid var(--line); border-radius: 10px; padding: 6px 0;
   font: 12px/1.6 "JetBrains Mono", Consolas, monospace; }
 .t0xt-pr-line { display: grid; grid-template-columns: 36px 24px minmax(0, 1fr); align-items: start; padding: 3px 12px 3px 0; }
@@ -127,6 +135,9 @@ function build(node) {
     };
     const save = (s) => { widget.value = JSON.stringify(s); node.setDirtyCanvas(true, true); };
     let editing = null; // { fam, caret }
+    let asking = null; // the family whose header asks whether to delete it
+    let keepIt = null; // puts that header back, without a redraw, so the click that does it still lands
+    root.addEventListener("pointerdown", (e) => { if (asking !== null && !e.target.closest?.(".t0xt-pr-ask")) keepIt?.(); }, true);
 
     const render = () => {
         const s = read();
@@ -168,8 +179,10 @@ function build(node) {
             const del = el("button", "t0xt-pr-del", "✕");
             del.title = "Remove this family";
             del.onclick = () => {
-                if (rows.length && !confirm(`Remove the family "${f.name}" and its ${rows.length} rows?`)) return;
-                const t = read(); t.families.splice(fi, 1); save(t); render();
+                const t = read();
+                if (parseLines(t.families[fi].text).length) asking = fi; // counted now: the rows may have been typed since the last redraw
+                else { t.families.splice(fi, 1); save(t); }
+                render();
             };
             // minimise: the family keeps its header (circle, name, count) and hides its box; its ticked rows still run
             const min = el("button", "t0xt-pr-min");
@@ -177,7 +190,18 @@ function build(node) {
             min.title = f.min ? "Show the rows" : "Hide the rows";
             min.onclick = () => { const t = read(); t.families[fi].min = !t.families[fi].min; if (editing?.fam === fi) editing = null; save(t); render(); };
             head.append(circle, name, badge, min, del);
-            fam.append(head);
+            if (asking === fi) {
+                const ask = el("div", "t0xt-pr-ask"), q = el("span", "", 'Delete "');
+                q.append(el("b", "", f.name || "Family"), `" and its ${rows.length} ${rows.length === 1 ? "row" : "rows"}?`);
+                const yes = el("button", "yes", "Delete"), no = el("button", "", "Keep");
+                keepIt = () => { asking = keepIt = null; ask.replaceWith(head); };
+                no.onclick = keepIt;
+                yes.onclick = () => { asking = keepIt = null; const t = read(); t.families.splice(fi, 1); save(t); render(); };
+                ask.onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); keepIt(); } };
+                ask.append(q, yes, no);
+                fam.append(ask);
+                setTimeout(() => no.focus({ preventScroll: true }), 0);
+            } else fam.append(head);
 
             if (f.min && !(editing && editing.fam === fi)) {
                 rows.forEach((r) => { if (r.code && f.on.includes(r.code)) queue.push(r.code); });
