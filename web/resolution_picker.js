@@ -112,6 +112,15 @@ function openTab(st, tab, w, h) {
     return { tab, mpSize: [w, h], mp: Math.round(w * h / 1048576 * 100) / 100, ...(shape ? { r: shape, mpCustom: null } : { mpCustom: [w / g, h / g] }) };
 }
 
+// back to Simple: the shape and size that give exactly what you have, the ones you left Simple with first; without a match the size is custom
+function toSimple(st, w, h) {
+    for (const [r, q] of [[st.simpleR || st.r, st.q], ...RATIOS.flatMap((r) => SIZES.map(([q]) => [r, q]))]) {
+        const [a, b] = sizeOf({ ...st, pro: false, kept: false, r, q });
+        if (a === w && b === h) return { pro: false, kept: false, r, q };
+    }
+    return { pro: false, kept: true };
+}
+
 function contentHeight(root) {
     const kids = root.children;
     if (!kids.length) return 40;
@@ -185,7 +194,7 @@ function build(node) {
         const mode = el("div", "t0xt-rp-mode");
         for (const [v, label] of [[false, "Simple"], [true, "Pro"]]) {
             const b = el("button", st.pro === v ? "on" : "", label);
-            b.onclick = () => { if (st.pro !== v) change(v ? { pro: true, tab: "res", W: w, H: h, mpSize: null } : { pro: false, kept: true }); };  // Pro opens on the size you have
+            b.onclick = () => { if (st.pro !== v) change(v ? { pro: true, tab: "res", W: w, H: h, mpSize: null, simpleR: st.r } : toSimple(st, w, h)); };  // Pro opens on the size you have
             mode.append(b);
         }
         // Batch: how many pictures one run makes, in both modes
