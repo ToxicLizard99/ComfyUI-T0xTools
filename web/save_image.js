@@ -45,8 +45,8 @@ const CSS = `
   background: rgba(23,25,28,0.85); color: var(--muted); padding: 0; display: flex; align-items: center; justify-content: center; font: 600 12px Inter, sans-serif; }
 .t0xt-si-count { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(23,25,28,0.85);
   font: 11px "JetBrains Mono", Consolas, monospace; color: #c9ced4; }
-.t0xt-si-toast { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 5px 12px; border-radius: 7px; background: rgba(0,0,0,0.88);
-  border: 1px solid var(--acc); font-size: 11.5px; color: #e7e9ec; white-space: nowrap; pointer-events: none; }
+.t0xt-si-toast { position: absolute; left: 10px; right: 10px; bottom: 10px; width: fit-content; margin: 0 auto; text-align: center; overflow-wrap: anywhere; padding: 5px 12px; border-radius: 7px; background: rgba(0,0,0,0.88);
+  border: 1px solid var(--acc); font-size: 11.5px; color: #e7e9ec; pointer-events: none; }
 .t0xt-si-btns { display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr)) 30px; gap: 6px; flex: none; }
 .t0xt-si-btn { height: 30px; border-radius: 7px; border: 1px solid var(--line); background: #1c1f23; color: #e7e9ec;
   font: 600 12px Inter, sans-serif; white-space: nowrap; padding: 0 6px; }
@@ -88,7 +88,7 @@ function build(node) {
         const area = root.querySelector(".t0xt-si-area");
         if (area) area.append(el("span", "t0xt-si-toast", t));
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => root.querySelector(".t0xt-si-toast")?.remove(), 1800);
+        toastTimer = setTimeout(() => root.querySelector(".t0xt-si-toast")?.remove(), Math.min(5000, 1800 + Math.max(0, t.length - 40) * 40));  // a long path takes longer to read
     };
     const dirty = () => node.setDirtyCanvas(true, true);
     const current = () => frames[sel];
