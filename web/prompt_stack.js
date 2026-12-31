@@ -88,6 +88,13 @@ function build(node) {
         node.setDirtyCanvas(true, true);
     });
     const grow = (ta) => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; };
+    // text wraps differently when the panel gets another width, or comes back after the node was collapsed (its width was 0)
+    let width = 0;
+    new ResizeObserver(() => {
+        if (root.clientWidth === width) return;
+        width = root.clientWidth;
+        if (width) requestAnimationFrame(() => { root.querySelectorAll(".t0xt-ps-text").forEach(grow); fit(); });
+    }).observe(root);
     const showOutput = (s) => {
         const t = joined(s);
         outBox.textContent = t || "Tick a row to add it to the prompt.";
