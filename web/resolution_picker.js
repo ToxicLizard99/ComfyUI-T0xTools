@@ -77,7 +77,7 @@ const pair = (r) => r.split(":").map(Number);
 
 // width and height for a state; Simple always rounds with the node's snap too
 function sizeOf(st) {
-    const sn = st.snap || 16, rs = (v) => Math.max(sn, Math.round(v / sn) * sn);
+    const sn = st.snap || 16, rs = (v) => Math.max(sn, 16, Math.round(v / sn) * sn);  // 16 is the smallest side the node takes
     let w, h;
     if (!st.pro && !st.kept) {
         const [a, b] = pair(st.r), s = (SIZES.find((x) => x[0] === st.q) || SIZES[3])[1];
