@@ -98,6 +98,20 @@ function sizeOf(st) {
 }
 const ratioText = (w, h) => { const g = gcd(w, h), a = w / g, b = h / g; return a <= 32 && b <= 32 ? `${a}:${b}` : (w >= h ? `${(w / h).toFixed(2)}:1` : `1:${(h / w).toFixed(2)}`); };
 
+// what a Pro tab opens with: the size you already have, in that tab's own terms, so looking at a tab changes nothing.
+// The ratio typed before or a usual shape is shown when it gives exactly this size, otherwise the size's own ratio.
+function openTab(st, tab, w, h) {
+    if (tab === "res") return { tab, W: w, H: h };
+    const long = Math.max(w, h), g = gcd(w, h);
+    const gives = (cw, ch) => { const [a, b] = sizeOf({ ...st, pro: true, tab: "ratio", cw, ch, long }); return a === w && b === h; };
+    const shape = [st.r, ...RATIOS].find((r) => gives(...pair(r)));
+    if (tab === "ratio") {
+        const [cw, ch] = gives(st.cw, st.ch) ? [st.cw, st.ch] : shape ? shape.split(":") : [String(w / g), String(h / g)];
+        return { tab, cw, ch, long };
+    }
+    return { tab, mpSize: [w, h], mp: Math.round(w * h / 1048576 * 100) / 100, ...(shape ? { r: shape, mpCustom: null } : { mpCustom: [w / g, h / g] }) };
+}
+
 function contentHeight(root) {
     const kids = root.children;
     if (!kids.length) return 40;
@@ -205,7 +219,7 @@ function build(node) {
             const tabs = el("div", "t0xt-rp-tabs");
             for (const [v, label] of TABS) {
                 const b = el("button", st.tab === v ? "on" : "", label);
-                b.onclick = () => change(v === "res" ? { tab: v, W: w, H: h } : { tab: v, mpSize: null });
+                b.onclick = () => { if (st.tab !== v) change(openTab(st, v, w, h)); };
                 tabs.append(b);
             }
             root.append(tabs);
