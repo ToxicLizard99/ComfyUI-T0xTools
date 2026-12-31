@@ -128,6 +128,10 @@ function contentHeight(root) {
     return Math.ceil(last.offsetTop + last.offsetHeight - first.offsetTop + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom));
 }
 
+// counts mouse presses, so a node can tell one drag of its corner from the next
+let presses = 0;
+window.addEventListener("pointerdown", () => { presses++; }, true);
+
 function build(node) {
     const widget = node.widgets.find((w) => w.name === "res_state");
     widget.hidden = true;
@@ -138,11 +142,16 @@ function build(node) {
     const save = (st) => { const [w, h] = sizeOf(st); widget.value = JSON.stringify({ ...st, w, h }); node.setDirtyCanvas(true, true); };
     // only the size and batch go into the queued job, so switching tabs or modes at the same size never makes the sampler run again
     widget.serializeValue = () => { const st = read(), [w, h] = sizeOf(st); return JSON.stringify({ w, h, batch: st.batch }); };
-    const change = (patch) => { const st = { ...read(), ...patch }; save(st); render(); };
-    const fit = () => requestAnimationFrame(() => {
+    const change = (patch) => { const st = { ...read(), ...patch }; save(st); render(true); };
+    // Simple and each Pro menu have their own height: what the content needs, or the height you dragged the node to in that mode.
+    // lastH is the height the node had, startH the one a drag began with.
+    let heights = {}, lastH = node.size[1], startH = lastH, press = 0, own = false;
+    const mode = () => { const st = read(); return st.pro ? st.tab : "simple"; };
+    const fit = (back) => requestAnimationFrame(() => {
         if (root.offsetParent === null || !contentHeight(root)) return;  // hidden (off screen, zoomed out): nothing to measure
         const h = node.computeSize()[1], w = Math.max(node.size[0], MIN_W);
-        if (h - node.size[1] > 2 || w !== node.size[0]) node.setSize([w, Math.max(node.size[1], h)]);  // grows when the content needs room, never shrinks: the height is the user's
+        const want = Math.max(h, back ? heights[mode()] || 0 : node.size[1]);  // only a click in the panel gives room back, never a drag
+        if (Math.abs(want - node.size[1]) > 2 || w !== node.size[0]) { own = true; try { node.setSize([w, want]); } finally { own = false; } }
         node.setDirtyCanvas(true, true);
     });
 
@@ -185,7 +194,7 @@ function build(node) {
         root.style.setProperty("--headsize", inner < 300 ? "17px" : inner < 410 ? "19px" : "22px");
     };
 
-    const render = () => {
+    const render = (back) => {
         const st = read(), [w, h] = sizeOf(st), mp = w * h / 1048576;
         root.replaceChildren();
         columns();
@@ -311,12 +320,21 @@ function build(node) {
             panel.append(pv);
             root.append(panel);
         }
-        fit();
+        fit(back === true);
     };
 
     const resized = node.onResize;
     node.onResize = function (size) {
         if (size[0] < MIN_W) size[0] = MIN_W;
+        if (!own) {
+            if (press !== presses) { press = presses; startH = lastH; }
+            // another height than before the drag: you chose it. Dragging only the width reports the old height again
+            if (Math.abs(size[1] - startH) > 2 && Math.abs(size[1] - lastH) > 2) {
+                if (size[1] > node.computeSize()[1] + 2) heights[mode()] = Math.round(size[1]);
+                else if (size[1] < lastH) heights[mode()] = 0;  // as short as it goes. Growing to just what is needed is ComfyUI's doing
+            }
+        }
+        lastH = size[1];
         const r = resized?.apply(this, arguments);
         requestAnimationFrame(() => { const before = root.style.getPropertyValue("--cols"); columns(); if (root.style.getPropertyValue("--cols") !== before) render(); else fit(); });
         return r;
@@ -325,9 +343,18 @@ function build(node) {
     panel.serialize = false;  // keeps the panel out of the saved workflow too
     // on load: store the size this version works out, so the panel and the node can never disagree
     node.t0xtRender = () => { save(read()); render(); };
+    // the heights are saved with the workflow, unless the node's own size already says it all
+    const serialized = node.onSerialize;
+    node.onSerialize = function (o) {
+        serialized?.apply(this, arguments);
+        o.properties = { ...o.properties };
+        delete o.properties.t0xt_heights;
+        if (JSON.stringify(heights) !== JSON.stringify({ [mode()]: Math.round(node.size[1]) })) o.properties.t0xt_heights = { ...heights };
+    };
+    node.t0xtLoaded = () => { heights = { ...(node.properties?.t0xt_heights ?? { [mode()]: Math.round(node.size[1]) }) }; lastH = startH = node.size[1]; press = presses; };
     save(read());
     render();
-    requestAnimationFrame(render);  // again once the panel has a width, for the right column count
+    requestAnimationFrame(() => render(true));  // again once the panel has a width, for the right column count and height
 }
 
 app.registerExtension({
@@ -347,6 +374,7 @@ app.registerExtension({
         const configured = nodeType.prototype.onConfigure;
         nodeType.prototype.onConfigure = function () {
             configured?.apply(this, arguments);
+            this.t0xtLoaded?.();
             this.t0xtRender?.();
         };
     },
