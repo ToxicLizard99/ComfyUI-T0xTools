@@ -256,8 +256,9 @@ function build(node) {
     // on load or when coming back to this tab: the folder list, and the last run's pictures from ComfyUI's own store
     // (results that arrived while another workflow was open never reach onExecuted)
     node.t0xtRender = () => {
-        const out = app.nodeOutputs?.[String(node.id)]?.images;
-        if (Array.isArray(out) && out.length) frames = out;
+        const g = node.graph, inside = g && !(g.isRootGraph ?? g === app.graph);  // ComfyUI keeps a subgraph's results under "<subgraph>:<node>"
+        const out = app.nodeOutputs?.[inside ? `${g.id}:${node.id}` : String(node.id)]?.images;
+        if (Array.isArray(out) && out.length) { frames = out; shownAt = Date.now(); }
         return getFolders(wFolder.value).then((f) => { folders = f; render(); });
     };
     getCaps().then((c) => { canBrowse = !!c.browse; render(); });
