@@ -4,8 +4,6 @@ from comfy_api.latest import ComfyExtension, io
 import asyncio
 import json
 import os
-import shutil
-import subprocess
 import sys
 
 import comfy.model_management
@@ -14,6 +12,7 @@ import nodes
 import torch
 
 from .rows import parse_state, run_rows
+from . import explorer
 from . import lora as L
 
 WEB_DIRECTORY = "./web"
@@ -332,16 +331,10 @@ def _routes():
 
     def _open_folder(path, select=False):
         """Opens a folder (or a file's folder with the file selected) in the system's file manager. True if launched."""
+        if not explorer.available:
+            return False
         try:
-            if sys.platform == "win32":
-                if select:
-                    subprocess.Popen(["explorer", "/select,", os.path.normpath(path)])
-                else:
-                    os.startfile(path)
-            elif sys.platform == "darwin":
-                subprocess.Popen(["open", "-R", path] if select else ["open", path])
-            else:
-                subprocess.Popen(["xdg-open", os.path.dirname(path) if select else path])
+            explorer.show(path, select)
             return True
         except OSError:
             return False
@@ -445,27 +438,11 @@ def _routes():
         root = os.path.realpath(folder_paths.get_output_directory())
         cur = body.get("current", "")
         start = (os.path.realpath(cur) if _is_outside(cur) and os.path.isdir(cur) else None) or _in_output(cur) or root
-        ps = ("[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;"
-              "Add-Type -AssemblyName System.Windows.Forms;"
-              "$o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$false};"
-              "$d=New-Object System.Windows.Forms.FolderBrowserDialog;"
-              "$d.Description='Pick the folder to save into';$d.ShowNewFolderButton=$true;"
-              "$d.SelectedPath=$env:T0XT_START;"
-              "if($d.ShowDialog($o) -eq 'OK'){[Console]::Out.Write($d.SelectedPath)}")
-
-        def run():
-            # PowerShell 7 (.NET) shows the real Explorer "Select folder" window; Windows PowerShell 5 only has the old tree box
-            shell = shutil.which("pwsh") or "powershell"
-            try:
-                r = subprocess.run([shell, "-NoProfile", "-STA", "-Command", ps], capture_output=True, encoding="utf-8",
-                                   errors="replace", timeout=600, env={**os.environ, "T0XT_START": start},
-                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            except subprocess.TimeoutExpired:
-                return ""
-            return (r.stdout or "").strip()
-
         async with browse_lock:
-            picked = await asyncio.to_thread(run)
+            try:
+                picked = await asyncio.to_thread(explorer.pick_folder, start, "Pick the folder to save into")
+            except OSError as e:
+                return web.json_response({"error": f"Couldn't open the folder window: {e}"})
         if not picked:
             return web.json_response({"cancelled": True})
         full = os.path.realpath(picked)
