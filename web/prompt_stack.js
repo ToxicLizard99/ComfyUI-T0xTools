@@ -80,20 +80,22 @@ function build(node) {
     widget.serializeValue = () => { flush(); return JSON.stringify({ rows: read().rows.filter((r) => r.on !== false && (r.text || "").trim()).map((r) => ({ text: r.text.trim() })) }); };
     const joined = (s) => s.rows.filter((r) => r.on !== false).map((r) => (r.text || "").trim()).filter(Boolean).join(" ");
 
+    // ComfyUI can show the panel far too narrow for a moment, before it has its real width (a new or copied node with Nodes 2.0
+    // off). Text measured then takes thousands of pixels, so the last good height stands until the real width is there.
+    let width = 0, good = 40;
+    const ready = () => width > 0 && root.clientWidth === width && width > node.size[0] - 80;
+    const height = () => (ready() ? (good = contentHeight(root)) : good);
     let outBox = null, outCount = null, drag = -1;
     const fit = () => requestAnimationFrame(() => {
-        if (root.offsetParent === null || !contentHeight(root)) return;  // hidden (off screen, zoomed out): nothing to measure
+        if (root.offsetParent === null || !ready()) return;  // hidden (off screen, zoomed out): nothing to measure
         const h = node.computeSize()[1];
         if (h - node.size[1] > 2) node.setSize([Math.max(node.size[0], MIN_W), h]);  // grows when the content needs room, never shrinks: the height is the user's
         node.setDirtyCanvas(true, true);
     });
     const grow = (ta) => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; };
     // text wraps differently when the panel gets another width, or comes back after the node was collapsed (its width was 0)
-    let width = 0;
     new ResizeObserver(() => {
-        if (root.clientWidth === width) return;
-        width = root.clientWidth;
-        if (width) requestAnimationFrame(() => { root.querySelectorAll(".t0xt-ps-text").forEach(grow); fit(); });
+        if (root.clientWidth !== width) requestAnimationFrame(() => { width = root.clientWidth; if (width) { root.querySelectorAll(".t0xt-ps-text").forEach(grow); fit(); } });
     }).observe(root);
     const showOutput = (s) => {
         const t = joined(s);
@@ -164,7 +166,7 @@ function build(node) {
         fit();
     };
 
-    const panel = node.addDOMWidget("stack_panel", "t0xt_prompt_stack", root, { serialize: false, getMinHeight: () => contentHeight(root) });
+    const panel = node.addDOMWidget("stack_panel", "t0xt_prompt_stack", root, { serialize: false, getMinHeight: height });
     panel.serialize = false;  // keeps the panel out of the saved workflow too
     node.t0xtRender = render;
     // a new node opens with one empty row (the T2I - Krea 2 workflow ships with the nine Krea 2 rows filled in)

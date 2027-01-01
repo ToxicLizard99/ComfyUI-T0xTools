@@ -136,6 +136,20 @@ function build(node) {
         } catch { return { tag: "pose", families: [] }; }
     };
     const save = (s) => { widget.value = JSON.stringify(s); node.setDirtyCanvas(true, true); };
+    // ComfyUI can show the panel far too narrow for a moment, before it has its real width (a new or copied node with Nodes 2.0
+    // off). Text measured then takes thousands of pixels, so the last good height stands until the real width is there.
+    let width = 0, good = 40;
+    const ready = () => width > 0 && root.clientWidth === width && width > node.size[0] - 80;
+    const height = () => (ready() ? (good = contentHeight(root)) : good);
+    const fit = () => requestAnimationFrame(() => {
+        if (root.offsetParent === null || !ready()) return;  // hidden (off screen, zoomed out) or not laid out yet: nothing to measure
+        const h = node.computeSize()[1];
+        if (h - node.size[1] > 2) node.setSize([Math.max(node.size[0], MIN_W), h]);  // grows when the content needs room, never shrinks: the height is the user's
+        node.setDirtyCanvas(true, true);
+    });
+    new ResizeObserver(() => {
+        if (root.clientWidth !== width) requestAnimationFrame(() => { width = root.clientWidth; if (width) fit(); });
+    }).observe(root);
     let editing = null; // { fam, caret }
     let asking = null; // the family whose header asks whether to delete it
     let keepIt = null; // puts that header back, without a redraw, so the click that does it still lands
@@ -286,15 +300,10 @@ function build(node) {
         root.append(q);
 
         redrawAfter = false;
-        requestAnimationFrame(() => {
-            if (root.offsetParent === null || !contentHeight(root)) return;  // hidden (off screen, zoomed out): nothing to measure
-            const h = node.computeSize()[1];
-            if (h - node.size[1] > 2) node.setSize([Math.max(node.size[0], MIN_W), h]);  // grows when the content needs room, never shrinks: the height is the user's
-            node.setDirtyCanvas(true, true);
-        });
+        fit();
     };
 
-    const panel = node.addDOMWidget("rows_panel", "t0xt_prompt_rows", root, { serialize: false, getMinHeight: () => contentHeight(root) });
+    const panel = node.addDOMWidget("rows_panel", "t0xt_prompt_rows", root, { serialize: false, getMinHeight: height });
     panel.serialize = false;  // keeps the panel out of the saved workflow too
     node.t0xtRender = render;
     render();

@@ -622,8 +622,16 @@ function build(node) {
 
         fit();
     };
+    // ComfyUI can show the panel far too narrow for a moment, before it has its real width (a new or copied node with Nodes 2.0
+    // off). Text measured then takes thousands of pixels, so the last good height stands until the real width is there.
+    let width = 0, good = 40;
+    const ready = () => width > 0 && root.clientWidth === width && width > node.size[0] - 80;
+    const height = () => (ready() ? (good = contentHeight(root)) : good);
+    new ResizeObserver(() => {
+        if (root.clientWidth !== width) requestAnimationFrame(() => { width = root.clientWidth; if (width) fit(); });
+    }).observe(root);
     const fit = () => requestAnimationFrame(() => {
-        if (root.offsetParent === null || !contentHeight(root)) return;  // hidden (off screen, zoomed out): nothing to measure
+        if (root.offsetParent === null || !ready()) return;  // hidden (off screen, zoomed out): nothing to measure
         const h = node.computeSize()[1], w = Math.max(node.size[0], node.t0xtMinW || 0);
         if (h - node.size[1] > 2 || w !== node.size[0]) node.setSize([w, Math.max(node.size[1], h)]);  // grows when the content needs room, never shrinks: the height is the user's
         node.setDirtyCanvas(true, true);
@@ -635,7 +643,7 @@ function build(node) {
         return resized?.apply(this, arguments);
     };
 
-    const panel = node.addDOMWidget("lora_panel", "t0xt_lora_panel", root, { serialize: false, getMinHeight: () => contentHeight(root) });
+    const panel = node.addDOMWidget("lora_panel", "t0xt_lora_panel", root, { serialize: false, getMinHeight: height });
     panel.serialize = false;  // keeps the panel out of the saved workflow too
     const removed = node.onRemoved;
     node.onRemoved = function () { if (pop?.t0xtOwner === node) closePop(); return removed?.apply(this, arguments); };
