@@ -88,6 +88,19 @@ function parseLines(text) {
     return out;
 }
 
+// Ticks are kept by code. When a ticked row's code is renamed, its tick moves to the new one: the code on the same line, or,
+// when lines were added or removed in the same edit, the new row with the same text. A code that was already there is another row.
+function moveTicks(before, after, on) {
+    const rowsOf = (t) => t.replace(/\r\n/g, "\n").split("\n").map((l) => parseLines(l)[0] || {});
+    const a = rowsOf(before), b = rowsOf(after), old = new Set(a.map((r) => r.code)), now = new Set(b.map((r) => r.code));
+    return [...new Set(on.map((c) => {
+        const i = a.findIndex((r) => r.code === c);
+        if (now.has(c) || i < 0) return c;
+        const row = a.length === b.length ? b[i] : b.find((r) => r.code && !old.has(r.code) && r.body === a[i].body);
+        return row?.code && !old.has(row.code) ? row.code : c;
+    }))];
+}
+
 function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -225,6 +238,7 @@ function build(node) {
                 // edit mode: the family's raw text
                 const ta = Object.assign(el("textarea", "t0xt-pr-edit"), { value: f.text || "", spellcheck: false });
                 ta.rows = Math.max(3, (f.text || "").split("\n").length + 1);
+                const wasText = f.text || "", wasOn = [...f.on];  // as they were when the box opened
                 const done = () => {
                     const t = read(); let text = ta.value;
                     const first = text.split("\n").find((l) => l.trim());
@@ -232,11 +246,11 @@ function build(node) {
                     if (m) { t.tag = m[1]; text = text.replace(first, "").replace(/^\n+/, ""); } // a pasted {tag} line becomes the node's tag
                     t.families[fi].text = text.replace(/\n{3,}/g, "\n\n").trimEnd();
                     const live = parseLines(t.families[fi].text).filter((r) => r.code).map((r) => r.code);
-                    t.families[fi].on = (t.families[fi].on || []).filter((c) => live.includes(c));
+                    t.families[fi].on = moveTicks(wasText, ta.value, wasOn).filter((c) => live.includes(c));
                     editing = null; save(t);
                     if (pressing) redrawAfter = true; else render();
                 };
-                ta.oninput = () => { const t = read(); t.families[fi].text = ta.value; save(t); };
+                ta.oninput = () => { const t = read(); t.families[fi].text = ta.value; t.families[fi].on = moveTicks(wasText, ta.value, wasOn); save(t); };
                 ta.onblur = done;
                 ta.onkeydown = (e) => { if (e.key === "Escape") ta.blur(); };
                 fam.append(ta);
