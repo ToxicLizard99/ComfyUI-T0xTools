@@ -92,6 +92,9 @@ function build(node) {
     };
     const dirty = () => node.setDirtyCanvas(true, true);
     const current = () => frames[sel];
+    // a deleted file's name is used again by the next run: without the time, the browser would show the old picture
+    let shownAt = Date.now();
+    const picURL = (f) => `${viewURL(f)}&t=${shownAt}`;
     // with a wire on "name", the name is the one the selected picture was made with; without it, what is in the field
     const wired = () => node.inputs?.find((i) => (i.widget?.name || i.name) === "name")?.link != null;
     const nameNow = () => (wired() && current()?.t0xt_name) || wName.value;
@@ -116,7 +119,7 @@ function build(node) {
         const key = `${wFolder.value}|${nameNow()}`;
         if (key !== diskKey) { diskKey = key; diskOffset = 0; }  // a new folder or name starts counting again
         try {
-            blob = await (await fetch(viewURL(current()))).blob();  // the file already carries the run's own workflow
+            blob = await (await fetch(picURL(current()))).blob();  // the file already carries the run's own workflow
             const q = `?folder=${encodeURIComponent(wFolder.value || "")}&name=${encodeURIComponent(nameNow() || "")}`;
             suggested = (await (await api.fetchApi("/t0xtools/save/next" + q)).json()).name;
             if (diskOffset) suggested = suggested.replace(/_(\d{5})_\.png$/, (m, n) => "_" + String(+n + diskOffset).padStart(5, "0") + "_.png");
@@ -138,12 +141,12 @@ function build(node) {
     };
     const copy = async () => {
         try {
-            const blob = await (await fetch(viewURL(current()))).blob();
+            const blob = await (await fetch(picURL(current()))).blob();
             await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
             flash("Copied to clipboard");
         } catch { flash("The browser didn't allow copying."); }
     };
-    const open = () => window.open(viewURL(current()), "_blank");
+    const open = () => window.open(picURL(current()), "_blank");
     const reveal = async () => {
         let r = {};
         try { r = await post("/t0xtools/save/reveal", { folder: wFolder.value }); } catch {}
@@ -203,7 +206,7 @@ function build(node) {
         if (!frames.length) area.append(el("div", "t0xt-si-empty", "Run the workflow to see the pictures here."));
         else if (big) {
             const b = el("button", "t0xt-si-big"); b.type = "button"; b.title = "Click for the next picture";
-            b.append(Object.assign(el("img"), { src: viewURL(current()), alt: current().filename }));
+            b.append(Object.assign(el("img"), { src: picURL(current()), alt: current().filename }));
             b.onclick = () => { sel = (sel + 1) % frames.length; render(); root.focus(); };
             const x = el("button", "t0xt-si-corner", "✕"); x.type = "button"; x.title = "Back to all pictures";
             x.onclick = () => { big = false; render(); };
@@ -214,7 +217,7 @@ function build(node) {
             g.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
             frames.forEach((f, i) => {
                 const c = el("button", "t0xt-si-cell" + (i === sel ? " sel" : "")); c.type = "button"; c.title = "Enlarge";
-                c.append(Object.assign(el("img"), { src: viewURL(f), alt: f.filename, loading: "lazy" }));
+                c.append(Object.assign(el("img"), { src: picURL(f), alt: f.filename, loading: "lazy" }));
                 c.onclick = () => { sel = i; big = true; render(); root.focus(); };
                 g.append(c);
             });
@@ -260,7 +263,7 @@ function build(node) {
     getCaps().then((c) => { canBrowse = !!c.browse; render(); });
     const plugged = node.onConnectionsChange;
     node.onConnectionsChange = function () { const r = plugged?.apply(this, arguments); requestAnimationFrame(render); return r; };  // once the wire is really in or out
-    node.t0xtShow = (items) => { frames = items || []; sel = Math.min(sel, Math.max(0, frames.length - 1)); if (!frames.length) big = false; render(); };
+    node.t0xtShow = (items) => { frames = items || []; shownAt = Date.now(); sel = Math.min(sel, Math.max(0, frames.length - 1)); if (!frames.length) big = false; render(); };
     if (node.size[1] < 520) node.setSize([Math.max(node.size[0], 380), 620]);
     getFolders(wFolder.value).then((f) => { folders = f; render(); });
     render();
