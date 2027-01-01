@@ -150,7 +150,7 @@ function build(node) {
     const reveal = async () => {
         let r = {};
         try { r = await post("/t0xtools/save/reveal", { folder: wFolder.value }); } catch {}
-        flash(r.ok ? "Opened the save folder" : r.missing ? "That folder doesn't exist" : "Couldn't open the save folder");
+        flash(r.ok ? "Opened the save folder" : r.elsewhere ? "Folders only open on the computer running ComfyUI" : r.missing ? "That folder doesn't exist" : "Couldn't open the save folder");
     };
 
     const render = () => {

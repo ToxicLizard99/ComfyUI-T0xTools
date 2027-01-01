@@ -329,6 +329,10 @@ def _routes():
         full = os.path.realpath(os.path.join(root, _rel_folder(rel)))
         return full if folder_paths.is_within_directory(root, full) and os.path.isdir(full) else None
 
+    def _same_computer(request):
+        """True if the browser runs on this computer: folder windows open on its desktop, so no other device may ask for one."""
+        return request.remote in ("127.0.0.1", "::1", "localhost")
+
     def _open_folder(path, select=False):
         """Opens a folder (or a file's folder with the file selected) in the system's file manager. True if launched."""
         if not explorer.available:
@@ -415,7 +419,10 @@ def _routes():
 
     @PromptServer.instance.routes.post("/t0xtools/save/reveal")
     async def save_reveal(request):
-        # opens the save folder in the file manager, or says it's missing: never another folder in its place
+        # opens the save folder in the file manager, or says it's missing: never another folder in its place.
+        # Only for a browser on this same computer.
+        if not _same_computer(request):
+            return web.json_response({"ok": False, "elsewhere": True})
         body = await request.json()
         folder = body.get("folder", "")
         outside = os.path.realpath(os.path.expanduser(folder)) if _is_outside(folder) else None
@@ -430,7 +437,7 @@ def _routes():
         # One dialog at a time, only for a browser on this same computer (the dialog opens on its desktop).
         if sys.platform != "win32":
             return web.json_response({"error": "The folder picker is only available on Windows."})
-        if request.remote not in ("127.0.0.1", "::1", "localhost"):
+        if not _same_computer(request):
             return web.json_response({"error": "The folder picker opens on the computer running ComfyUI, so it only works from that computer."})
         if browse_lock.locked():
             return web.json_response({"error": "A folder picker is already open."})
@@ -462,7 +469,10 @@ def _routes():
 
     @PromptServer.instance.routes.post("/t0xtools/lora/reveal")
     async def lora_reveal(request):
-        # opens the file's folder on this computer with the file selected; only for files in the loras folders
+        # opens the file's folder on this computer with the file selected; only for files in the loras folders,
+        # and only for a browser on this same computer
+        if not _same_computer(request):
+            return web.json_response({"ok": False, "elsewhere": True})
         return web.json_response({"ok": _open_folder(_path(request), select=True)})
 
     @PromptServer.instance.routes.post("/t0xtools/lora/civitai")
