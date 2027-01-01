@@ -67,17 +67,16 @@ function build(node) {
     widget.computeSize = () => [0, -4];
     const root = el("div", "t0xt-ps");
 
-    // the state is held in memory while you type and written to the widget a moment later (or at once when queued)
-    let cache = null, timer = 0;
+    // the state is held in memory and written to the widget on every keystroke, so a run or a saved workflow never misses a letter
+    let cache = null;
     const read = () => {
         if (cache) return cache;
         try { const s = JSON.parse(widget.value || "{}"); if (Array.isArray(s.rows)) return (cache = s); } catch {}
         return (cache = { rows: [] });
     };
-    const flush = () => { clearTimeout(timer); timer = 0; if (cache) widget.value = JSON.stringify(cache); };
-    const save = (s, later) => { cache = s; clearTimeout(timer); if (later) timer = setTimeout(flush, 250); else flush(); node.setDirtyCanvas(true, true); };
+    const save = (s) => { cache = s; widget.value = JSON.stringify(s); node.setDirtyCanvas(true, true); };
     // only the ticked rows with text go into the queued job, so a title, a fold or an unticked row never makes the sampler run again
-    widget.serializeValue = () => { flush(); return JSON.stringify({ rows: read().rows.filter((r) => r.on !== false && (r.text || "").trim()).map((r) => ({ text: r.text.trim() })) }); };
+    widget.serializeValue = () => { return JSON.stringify({ rows: read().rows.filter((r) => r.on !== false && (r.text || "").trim()).map((r) => ({ text: r.text.trim() })) }); };
     const joined = (s) => s.rows.filter((r) => r.on !== false).map((r) => (r.text || "").trim()).filter(Boolean).join(" ");
 
     // ComfyUI can show the panel far too narrow for a moment, before it has its real width (a new or copied node with Nodes 2.0
@@ -105,7 +104,7 @@ function build(node) {
     };
 
     const render = () => {
-        clearTimeout(timer); cache = null;  // re-read the widget: a loaded workflow may have replaced it (own edits are already saved)
+        cache = null;  // re-read the widget: a loaded workflow may have replaced it (own edits are already saved)
         const s = read();
         root.replaceChildren();
         s.rows.forEach((r, i) => {
@@ -117,7 +116,7 @@ function build(node) {
             circle.onclick = () => { const t = read(); t.rows[i].on = !on; save(t); render(); };
             const title = Object.assign(el("input", "t0xt-ps-title"), { type: "text", value: r.title || "", placeholder: "Row title", spellcheck: false });
             title.title = "A reminder for you; it never reaches the prompt";
-            title.oninput = () => { const t = read(); t.rows[i].title = title.value; save(t, true); };
+            title.oninput = () => { const t = read(); t.rows[i].title = title.value; save(t); };
             const wc = el("span", "t0xt-ps-wc", `${words(r.text)} w`);
             const fold = el("button", "t0xt-ps-ic" + (r.open === false ? " folded" : ""), "⌄");
             fold.type = "button"; fold.title = r.open === false ? "Show the prompt" : "Hide the prompt";
@@ -136,7 +135,7 @@ function build(node) {
                 num.ondragstart = (e) => { drag = i; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(i)); };
                 num.ondragend = () => { drag = -1; root.querySelectorAll(".over").forEach((x) => x.classList.remove("over")); };
                 const ta = Object.assign(el("textarea", "t0xt-ps-text"), { value: r.text || "", placeholder: "Type this part of the prompt…", spellcheck: false, rows: 1 });
-                ta.oninput = () => { const t = read(); t.rows[i].text = ta.value; save(t, true); wc.textContent = `${words(ta.value)} w`; grow(ta); showOutput(t); fit(); };
+                ta.oninput = () => { const t = read(); t.rows[i].text = ta.value; save(t); wc.textContent = `${words(ta.value)} w`; grow(ta); showOutput(t); fit(); };
                 box.append(num, ta);
                 row.append(box);
                 requestAnimationFrame(() => grow(ta));
