@@ -448,7 +448,8 @@ function build(node) {
         line("Default strength", "for new LoRAs", field("strength", num));
         line("Strength step", "the ▲ ▼ arrows", field("step", (v, old) => Math.abs(num(v, old)) || old));
         const tick = el("button", "t0xt-ls-circle" + (st.separate ? " on" : ""), st.separate ? "✓" : "");
-        tick.onclick = () => { change((s) => { s.separate = !s.separate; s.checked = true; }); reopen(); };
+        // turned on, the clip strengths start equal to the model's, so the picture stays the same until you change one
+        tick.onclick = () => { change((s) => { s.separate = !s.separate; s.checked = true; if (s.separate) s.rows.forEach((r) => { r.clip_strength = r.strength; }); }); reopen(); };
         line("Separate model / clip", "two strengths per row", tick);
         line("Trigger separator", "joins the triggers output; \\n is a new line", field("separator", (v) => sepRead(v) || ", "));
         const mem = el("div"); mem.style.cssText = "display:flex;flex-direction:column;gap:6px;padding-top:12px";
