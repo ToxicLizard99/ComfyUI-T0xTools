@@ -115,7 +115,10 @@ async function getLoras(fresh) {
     }
     return loraList || [];
 }
+// what the LoRA files say about themselves. Forgotten after a run, and read again when you open a row's info or trigger words,
+// so a file replaced under the same name shows its own words
 const infoCache = {};
+api.addEventListener("execution_success", () => { for (const k of Object.keys(infoCache)) delete infoCache[k]; });
 async function getInfo(name, fresh) {
     if (!fresh && infoCache[name]) return infoCache[name];
     try {
@@ -304,7 +307,7 @@ function build(node) {
     const infoFor = (anchor, index) => openSide(anchor, async (p) => {
         const row = read().rows[index];
         if (!row?.name) { p.append(el("div", "t0xt-pop-sec", "Pick a LoRA first.")); return; }
-        const info = await getInfo(row.name);
+        const info = await getInfo(row.name, true);
         const [folder, file] = split(row.name);
         const top = el("div", "t0xt-pop-sec");
         top.append(el("div", "t0xt-pop-h", "LoRA info"));
@@ -589,7 +592,7 @@ function build(node) {
             const arrow = el("button", "t0xt-ls-ic" + (r.open ? " active" : ""));
             arrow.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${r.open ? 180 : 0}deg)"><path d="M6 9l6 6 6-6"/></svg>`;
             arrow.title = "Trigger words";
-            arrow.onclick = () => change((t) => { t.rows[i].open = !t.rows[i].open; });
+            arrow.onclick = () => { if (!r.open) delete infoCache[r.name]; change((t) => { t.rows[i].open = !t.rows[i].open; }); };
             const x = el("button", "t0xt-ls-ic t0xt-ls-x", "✕");
             x.title = "Remove";
             x.onclick = () => change((t) => { t.rows.splice(i, 1); });
