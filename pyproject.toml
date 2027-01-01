@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-t0xtools"
 description = "T0xTools: Prompt Stack, LoRA Loader, Resolution Picker, Save Image and Prompt Rows, in one clean look."
-version = "1.0.0"
+version = "1.0.1"
 license = { file = "LICENSE" }
 dependencies = []
 
